@@ -1,0 +1,11 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Sign up{% endblock %}
+
+{% block header %}Sign Up{% endblock %}
+
+{% block button %}Register{% endblock %}
+
+{% block option %}
+  Already have an account? <a href="{% url 'accounts:login' %}">Log In!</a>
+{% endblock %}

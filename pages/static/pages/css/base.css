@@ -1,0 +1,153 @@
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    background-color: var(--color-primary);
+}
+
+.std-links a, .auth-links :is(a, span) {
+    display: inline-block;
+    color: var(--color-foreground);
+    font-size: 18px;
+    font-weight: bold;
+    text-decoration: none;
+    padding: 15px 30px;
+    transition: background-color 0.3s ease;
+}
+
+.std-links a:hover, .auth-links :is(a:hover, span:hover):not(.user-id) {
+    background-color: color-mix(in oklch, var(--color-primary) 80%, white 20%);
+}
+
+.drop-toggle {
+    position: relative;
+}
+
+.drop-toggle > span {
+    min-width: 100px;
+    text-align: right;
+}
+
+.drop-menu {
+    display: block;
+    visibility: hidden;
+    position: absolute;
+    background-color: color-mix(in oklch, var(--color-primary) 90%, white 10%);;
+    width: 100%;
+    border-top: 1px solid var(--color-background);
+    box-shadow: 0 5px 8px rgba(0, 0, 0, 0.1);
+}
+
+.drop-menu a {
+    width: 100%;
+    padding: 15px 0;
+}
+
+.drop-menu .user-id {
+    overflow: hidden;
+    width: 100%;
+    font-size: 11px;
+    font-weight: normal;
+    padding: 0;
+}
+
+.drop-toggle:hover .drop-menu {
+    visibility: visible;
+    position: absolute;
+    transition: all 0.3s ease;
+}
+
+.content {
+    gap: 70px;
+    max-width: 1000px;
+    padding: 50px;
+}
+
+.hero > *:not(:last-child),
+.features > *:not(:last-child),
+.reviews > *:not(:last-child) {
+    margin-bottom: 20px;
+}
+
+.hero .slogan-header {
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    max-width: 600px;
+}
+
+.hero .logo {
+    margin-bottom: 40px;
+}
+
+.signup-btn {
+    padding: 12px 20px;
+    border-radius: 15px;
+}
+
+.features ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 15px;
+}
+
+.reviews ul {
+    justify-content: space-between;
+    text-align: left;
+    gap: 30px;
+}
+
+.features ul li, .reviews ul li {
+    background-color: var(--color-foreground);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.reviews ul li {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.reviews ul li p {
+    flex: 1;
+}
+
+.stars {
+    display: block;
+    font-size: 20px;
+    color: orange;
+}
+
+.reviewer {
+    display: block;
+}
+
+.footer {
+    background-color: color-mix(in oklch, var(--color-primary) 50%, rgb(240, 240, 255) 50%);
+    padding: 20px 0 10px;
+    text-align: center;
+}
+
+.footer-links {
+    justify-content: center;
+    gap: 20px;
+}
+
+.footer-links a {
+    font-size: 14px;
+    color: color-mix(in oklch, var(--color-foreground) 95%, black 5%);
+}
+
+.footer-links a:hover {
+    text-decoration: none;
+}
+
+.copyright {
+    color: var(--color-primary);
+    font-size: 12px;
+    margin-top: 15px;
+}

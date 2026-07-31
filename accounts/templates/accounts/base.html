@@ -1,0 +1,38 @@
+{% extends "global.html" %}
+{% load static %}
+
+{% block css %}
+  <link href="{% static 'accounts/css/base.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+  <div class="auth-form">
+    <p class="logo"><a href="{% url 'pages:home' %}">🦌 Bucktrax</a></p>
+    <h1>{% block header %}{% endblock %}</h1>
+
+    <form action="" method="post">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        {{ form.non_field_errors }}
+      {% endif %}
+
+      {% for field in form %}
+        <p>
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.errors %}
+            {% for error in field.errors %}
+              <span class="errorlist">{{ error }}</span>
+            {% endfor %}
+          {% endif %}
+        </p>
+      {% endfor %}
+      <button type="submit" class="auth-btn">{% block button %}{% endblock %}</button>
+    </form>
+
+    <p class="auth-option">
+      {% block option %}{% endblock %}
+    </p>
+  </div>
+{% endblock %}

@@ -1,0 +1,113 @@
+:root {
+    --charcoal-blue: hsl(197, 37%, 24%);
+    --buck-skin: burlywood;
+    --buck-skin-dark: hsl(34, 27%, 52%);
+    --sky-blue: hsl(197, 69%, 80%);
+
+    --color-primary: var(--charcoal-blue); /* navbar, footer */
+    --color-secondary: var(--buck-skin); /* brand text */
+    --color-accent: var(--sky-blue); /* buttons, actions */
+    --color-background: hsl(197, 100%, 98%);
+    --color-foreground: hsl(197, 33%, 99%);
+
+    --color-header: var(--buck-skin-dark);
+    --color-text-subtle: grey;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+}
+
+h1, h2, h3, h4, h5, h6, .logo {
+    font-family: "Libre Baskerville";
+    color: var(--color-header)
+}
+
+h1 { font-size: 26px; }
+h2 { font-size: 24px; }
+
+body {
+    font-family: "Roboto", sans-serif;
+    background-color: var(--color-background);
+}
+
+ul {
+    display: flex;
+    list-style-type: none;
+    text-align: center;
+}
+
+form p {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    margin-bottom: 10px;
+    font-size: 16px;
+    color: var(--color-text-subtle);
+}
+
+form:valid button {
+    opacity: 1;
+    cursor: pointer;
+}
+
+form:valid button:hover {
+    background-color: color-mix(in oklch, var(--color-accent) 90%, blue 10%);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+input {
+    padding: 5px;
+    border-style: solid;
+    border-radius: 4px;
+    border-width: 1px;
+}
+
+input:focus {
+    border-width: 1px;
+    outline: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+button, [class*="btn"] {
+    display: inline-block;
+    font-size: 18px;
+    color: var(--color-primary);
+    background-color: var(--color-accent);
+    text-decoration: none;
+    border: none;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+}
+
+button:hover, [class*="btn"]:hover {
+    background-color: color-mix(in oklch, var(--color-accent) 90%, blue 10%);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.logo, .logo a {
+    display: inline-block;
+    text-decoration: none;
+    color: var(--color-secondary);
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin: 0 auto;
+}
+
+.errorlist {
+    font-size: 12px;
+    list-style-type: none;
+    text-align: left;
+    color: rgb(252, 60, 60);
+}

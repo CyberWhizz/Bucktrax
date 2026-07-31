@@ -1,16 +1,17 @@
-{% extends "base.html" %}
+{% extends "pages/base.html" %}
 
 {% block title %}BuckTrax Home{% endblock %}
 
 {% block content %}
   <div class="hero">
-    <h1>Check what's draining your wallet</h1>
+    <p class="logo">🦌 Bucktrax</p>
+    <h1 class="slogan-header">Check what's draining your wallet</h1>
     <p>
       BuckTrax helps you take control of your finances. 
       Track your spendings, see where your hard earned money goes.
       Check the breakdown and see why you're still broke.
     </p>
-    <a href="#" class="signup-btn">Sign up</a>
+    <a href="{% url 'accounts:register' %}" class="signup-btn">Sign up</a>
   </div>
 
   <div class="features">

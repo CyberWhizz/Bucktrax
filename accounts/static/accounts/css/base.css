@@ -1,0 +1,41 @@
+.content {
+    align-items: stretch;
+    min-height: 100dvh;
+    max-width: 400px;
+}
+
+.logo a {
+    font-size: 26px;
+    margin-bottom: 30px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-foreground);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    gap: 10px;
+    padding: 100px 30px;
+}
+
+.auth-form h1 {
+    font-size: 20px;
+}
+
+.auth-form form p:last-of-type {
+    margin-bottom: 30px;
+}
+
+.auth-option {
+    font-size: 12px;
+    color: var(--color-text-subtle);
+}
+
+.auth-btn {
+    opacity: 0.5;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border-style: none;
+    cursor: not-allowed;
+}

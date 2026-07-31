@@ -1,0 +1,45 @@
+{% extends "global.html" %}
+{% load static %}
+
+{% block css %}
+  <link href="{% static 'pages/css/base.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block navbar %}
+  <nav class="navbar">
+    <ul class="std-links">
+      <li><a href="{% url 'pages:home' %}">Home</a></li>
+      <li><a href="#">Contacts</a></li>
+      <li><a href="#">About</a></li>
+    </ul>
+    <ul class="auth-links">
+      {% if request.user.is_authenticated %}
+      <li class="drop-toggle">
+        <span>Profile</span>
+        <ul class="drop-menu">
+          <li><span class="user-id">{{ request.user.email|truncatechars:20 }}</span></li>
+          <li><a href="#">Dashboard</a></li>
+          <li><a href="#">Settings</a></li>
+          <li><a href="{% url 'accounts:logout' %}">Log Out</a></li>
+        </ul>
+      </li>
+      {% else %}
+        <li><a href="{% url 'accounts:login' %}">Login</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endblock %}
+
+
+{% block content %}{% endblock %}
+
+{% block footer %}
+  <footer class="footer">
+    <ul class="footer-links">
+      <li><a href="#">Contact us</a></li>
+      <li><a href="#">Features</a></li>
+      <li><a href="#">About</a></li>
+    </ul>
+    <p class="copyright">&copy; 2026 BuckTrax, Ltd. All rights reserved.</p>
+  </footer>
+{% endblock %}
