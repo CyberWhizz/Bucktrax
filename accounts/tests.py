@@ -1,11 +1,11 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from .forms import RegistrationForm
+from .forms import RegistrationForm, LoginForm
 from .models import User
 
 
-class UserFormTest(TestCase):
+class UserRegistraionFormTest(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.data = {
@@ -28,7 +28,7 @@ class UserFormTest(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("email", form.errors)
 
-    def test_form_is_valid(self):
+    def test_registration_form_is_valid(self):
         form = RegistrationForm(
             {
                 "email": self.email,
@@ -39,7 +39,7 @@ class UserFormTest(TestCase):
         self.assertTrue(form.is_valid())
         self.assertEqual(form.cleaned_data["email"], self.email)
 
-    def test_user_password_mismatch(self):
+    def test_registration_user_password_mismatch(self):
         invalid_form = RegistrationForm(
             {
                 "email": self.email,
@@ -50,21 +50,21 @@ class UserFormTest(TestCase):
         invalid_form.is_valid()
         self.assertIn("Passwords don't match", invalid_form.non_field_errors())
 
-    def test_user_no_email(self):
+    def test_registration_user_no_email(self):
         incomplete_form = RegistrationForm(
             {"password": self.password, "confirm_password": self.password}
         )
         incomplete_form.is_valid()
         self.assertTrue(incomplete_form.errors["email"])
 
-    def test_user_no_password(self):
+    def test_registration_user_no_password(self):
         incomplete_form = RegistrationForm(
             {"email": self.email, "confirm_password": self.password}
         )
         incomplete_form.is_valid()
         self.assertTrue(incomplete_form.errors["password"])
 
-    def test_user_no_confirm_password(self):
+    def test_registration_user_no_confirm_password(self):
         incomplete_form = RegistrationForm(
             {"email": self.email, "password": self.password}
         )
@@ -82,6 +82,20 @@ class UserFormTest(TestCase):
         user = User.objects.get(email=self.data["email"])
         self.assertFalse(user.is_staff)
         self.assertFalse(user.is_superuser)
+
+    def test_login_user_no_email(self):
+        incomplete_form = LoginForm(data={"password": self.data["password"]})
+        incomplete_form.is_valid()
+        self.assertTrue(incomplete_form.errors["email"])
+
+    def test_login_user_no_password(self):
+        incomplete_form = LoginForm(data={"email": self.data["email"]})
+        incomplete_form.is_valid()
+        self.assertTrue(incomplete_form.errors["password"])
+
+    def test_login_incorrect_credentials(self):
+        form = LoginForm(data={"email": self.data["email"], "password": "test?"})
+        self.assertIn("Incorrect email or password", form.errors["password"])
 
 
 class AccountsViewsTest(TestCase):

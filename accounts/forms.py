@@ -19,6 +19,7 @@ class RegistrationForm(forms.ModelForm):
         }
 
     def clean(self):
+        # call parent class to check field constraints (unique, max_length, etc)
         cleaned_data = super().clean()
         password = cleaned_data.get("password")
         confirm_password = cleaned_data.get("confirm_password")
@@ -31,12 +32,7 @@ class RegistrationForm(forms.ModelForm):
 
     def clean_password(self):
         password = self.cleaned_data["password"]
-
-        try:
-            validate_password(password)
-        except forms.ValidationError as error:
-            raise forms.ValidationError(error)
-
+        validate_password(password)
         return password
 
     def save(self, commit=True):
@@ -51,20 +47,22 @@ class RegistrationForm(forms.ModelForm):
 
 
 class LoginForm(forms.Form):
+    # add request to init so that it can be used to authenticate user
     def __init__(self, request=None, **kwargs):
         self.request = request
         super().__init__(**kwargs)
 
     def clean(self):
         cleaned_data = super().clean()
-        email = cleaned_data["email"]
-        password = cleaned_data["password"]
-        self.user = authenticate(self.request, email=email, password=password)
+        email = cleaned_data.get("email")
+        password = cleaned_data.get("password")
 
-        if self.user is None:
-            self.add_error("password", "Incorrect email or password")
+        if email and password:
+            self.user = authenticate(self.request, email=email, password=password)
+            if self.user is None:
+                self.add_error("password", "Incorrect email or password")
 
         return cleaned_data
 
-    email = forms.CharField(max_length=100)
+    email = forms.CharField(max_length=100, widget=forms.EmailInput)
     password = forms.CharField(max_length=100, widget=forms.PasswordInput)

@@ -1,0 +1,16 @@
+{% extends "global.html" %}
+{% load static %}
+
+{% block title %}Categories{% endblock %}
+{% block css %}{% endblock %}
+
+{% block content %}
+  {% for category in categories %}
+    <h1>{{ category|title }}</h1>
+    {% for subcategory in category.subcategories.all %}
+      <ul>
+        <li>{{ subcategory|title }}</li>
+      </ul>
+    {% endfor %}
+  {% endfor %}
+{% endblock %}
