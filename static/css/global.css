@@ -111,3 +111,63 @@ button:hover, [class*="btn"]:hover {
     text-align: left;
     color: rgb(252, 60, 60);
 }
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    background-color: var(--color-primary);
+}
+
+.std-links a, .auth-links :is(a, span) {
+    display: inline-block;
+    color: var(--color-foreground);
+    font-size: 18px;
+    font-weight: bold;
+    text-decoration: none;
+    padding: 15px 30px;
+    transition: background-color 0.3s ease;
+}
+
+.std-links a:hover, .auth-links :is(a:hover, span:hover):not(.user-id) {
+    background-color: color-mix(in oklch, var(--color-primary) 80%, white 20%);
+}
+
+.drop-toggle {
+    position: relative;
+}
+
+.drop-toggle > span {
+    min-width: 100px;
+    text-align: right;
+}
+
+.drop-menu {
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    background-color: color-mix(in oklch, var(--color-primary) 90%, white 10%);;
+    width: 100%;
+    border-top: 1px solid var(--color-background);
+    box-shadow: 0 5px 8px rgba(0, 0, 0, 0.1);
+}
+
+.drop-menu a {
+    width: 100%;
+    padding: 15px 0;
+}
+
+.drop-menu .user-id {
+    overflow: hidden;
+    width: 100%;
+    font-size: 11px;
+    font-weight: normal;
+    padding: 0;
+}
+
+.drop-toggle:hover .drop-menu {
+    visibility: visible;
+    opacity: 1;
+    position: absolute;
+    transition: all 0.3s ease;
+}

@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Q
 from django.db.models.functions import Now
 from django.conf import settings
@@ -7,9 +7,7 @@ from django.utils import timezone
 
 class BaseCategory(models.Model):
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        null=True
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True
     )
     name = models.CharField(max_length=50)
     is_default = models.BooleanField(default=False)
@@ -34,14 +32,32 @@ class Category(BaseCategory):
         verbose_name_plural = "Categories"
         constraints = [
             models.UniqueConstraint(
-                fields=["user", "type", "name"], name="unique_user_category"
+                fields=["user", "type", "name"], 
+                name="unique_user_category"
             ),
             models.UniqueConstraint(
                 fields=["type", "name"],
                 condition=Q(user__isnull=True),
                 name="unique_default_category",
-            ),
+            )
         ]
+
+    @transaction.atomic
+    def clone_for(self, user):
+        "Duplicate a category with all related subcategories for a user"
+        if Category.objects.filter(
+            user=user, name=self.name, type=self.type
+        ).exists():
+            return None
+        
+        new_category = Category.objects.create(
+            user=user, name=self.name, type=self.type)
+        
+        for subcategory in self.subcategories.all():
+            Subcategory(
+                user=user, category=new_category, name=subcategory.name).save()
+
+        return new_category
 
 
 class Subcategory(BaseCategory):
@@ -85,8 +101,14 @@ class UserHiddenCategory(models.Model):
         verbose_name_plural = "User hidden categories"
         constraints = [
             models.UniqueConstraint(
-                fields=["user", "category", "subcategory"],
-                name="unique_user_hidden_category"
+                fields=["user", "category"],
+                condition=Q(category__isnull=False),
+                name="unique_user_hidden_category",
+            ),
+            models.UniqueConstraint(
+                fields=["user", "subcategory"],
+                condition=Q(subcategory__isnull=False),
+                name="unique_user_hidden_subcategory",
             ),
             models.CheckConstraint(
                 condition=(
@@ -107,7 +129,9 @@ class UserHiddenCategory(models.Model):
 # TODO
 class Transaction(models.Model):
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True)
-    subcategory = models.ForeignKey(Subcategory, on_delete=models.SET_NULL, null=True, blank=True)
+    subcategory = models.ForeignKey(
+        Subcategory, on_delete=models.SET_NULL, null=True, blank=True
+    )
     category_name = models.CharField(max_length=50)
     subcategory_name = models.CharField(max_length=50)
     amount = models.DecimalField(max_digits=10, decimal_places=2)

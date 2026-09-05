@@ -1,0 +1,13 @@
+{% extends "global.html" %}
+{% load static %}
+
+{% block css %}
+  <link href="{% static 'transactions/css/base.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block navlinks %}
+  <li><a href="{% url 'transactions:dashboard' %}">Overview</a></li>
+  <li><a href="{% url 'transactions:transactions' %}">Transactions</a></li>
+  <li><a href="#">Categories</a></li>
+  <li><a href="#">Statistics</a></li>
+{% endblock %}

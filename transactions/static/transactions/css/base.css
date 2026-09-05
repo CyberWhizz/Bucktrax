@@ -1,0 +1,80 @@
+[class*="btn"], [class*="btn"]:hover {
+    all: unset;
+    cursor: pointer;
+}
+
+.content {
+    align-items: flex-start;
+}
+
+.category-list {
+    background-color: aliceblue;
+    width: 250px;
+}
+
+.category-container {
+    text-align: left;
+    padding: 10px 20px;
+}
+
+.new-category-btn {
+    font-family: "Libre Baskerville";
+    font-size: 18px;
+}
+
+.new-category-btn:hover {
+    font-family: "Libre Baskerville";
+    font-size: 18px;
+}
+
+.category-container ul {
+    display: block;
+    text-align: left;
+}
+
+.category-container h2 {
+    font-size: 18px;
+}
+
+.new-subcategory-btn, .new-category-btn {
+    color: gray;
+}
+
+.new-subcategory-btn:hover, .new-category-btn:hover {
+    color: gray;
+    text-decoration: underline;
+}
+
+.new-category-form, .new-subcategory-form, .item-form {
+    display: none;
+}
+
+.new-category-form.visible, .new-subcategory-form.visible, .item-form.visible {
+    display: block;
+}
+
+.new-category-btn, .new-subcategory-btn {
+    display: block;
+}
+
+.new-category-btn.hidden, .new-subcategory-btn.hidden, .item-title.hidden {
+    display: none;
+}
+
+.item-title {
+    display: flex;
+    justify-content: space-between;
+}
+
+.del-btn, .edit-btn {
+    cursor: pointer;
+    visibility: hidden;
+}
+
+.item-title:hover .del-btn, .item-title:hover .edit-btn{
+    visibility: visible;
+}
+
+.del-btn:hover, .edit-btn:hover {
+    color: red;
+}

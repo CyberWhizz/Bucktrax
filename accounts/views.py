@@ -22,7 +22,7 @@ def login(request):
         form = forms.LoginForm(request, data=request.POST)
         if form.is_valid():
             auth.login(request, form.user)
-            return redirect("pages:home")
+            return redirect("transactions:dashboard")
     else:
         form = forms.LoginForm()
 

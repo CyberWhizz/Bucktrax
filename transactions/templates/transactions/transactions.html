@@ -1,0 +1,17 @@
+{% extends "transactions/base.html" %}
+{% load static %}
+
+{% block title %}Transactions{% endblock %}
+
+{% block content %}
+  <div class="category-list" data-category-type="expense">
+    <h2>Expenses</h2>
+    {% include "transactions/category_list.html" with categories=expense_categories %}
+
+  <div class="category-list" data-category-type="income">
+    <h2>Income</h2>
+    {% include "transactions/category_list.html" with categories=income_categories %}
+
+  <script src="{% static 'transactions/js/main.js' %}"></script>
+{% endblock %}
+

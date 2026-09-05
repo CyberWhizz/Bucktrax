@@ -1,48 +1,56 @@
 from django.core.management.base import BaseCommand, CommandError
 from transactions.models import Category, Subcategory
 
-DEFAULT_CATEGORIES_MAP = {
-    "housing": {
+DEFAULT_CATEGORIES_MAP = [
+    {
+        "name": "housing",
         "type": "expense",
-        "subcategories": ["rent", "mortgage", "utilities", "maintenance", "furniture"]
+        "subcategories": ["rent", "mortgage", "utilities", "maintenance", "furniture"],
     },
-    "food": {
-        "type": "expense",
+    {
+        "name": "food", 
+        "type": "expense", 
         "subcategories": ["groceries", "dining"]
     },
-    "transport": {
+    {
+        "name": "transport",
         "type": "expense",
-        "subcategories": ["public_transport", "taxi", "lease", "gas", "maintenance"]
+        "subcategories": ["public transport", "taxi", "lease", "gas", "maintenance"],
     },
-    "entertainment": {
-        "type": "expense",
-        "subcategories": ["subscriptions"]
-    },
-    "communication": {
-        "type": "expense",
-        "subcategories": ["internet", "mobile"]
-    },
-    "electronics": {
-        "type": "expense",
+    {
+        "name": "entertainment",
+        "type": "expense", 
+        "subcategories": ["subscriptions"]},
+    {
+        "name": "communication",
+        "type": "expense", 
+        "subcategories": ["internet", "mobile"]},
+    {
+        "name": "electronics",
+        "type": "expense", 
         "subcategories": []
     },
-    "health": {
-        "type": "expense",
+    {
+        "name": "health",
+        "type": "expense", 
         "subcategories": []
     },
-    "other": {
-        "type": "expense",
+    {
+        "name": "other",
+        "type": "expense", 
         "subcategories": []
     },
-    "salary": {
-        "type": "income",
+    {
+        "name": "salary",
+        "type": "income", 
         "subcategories": []
     },
-    "other": {
-        "type": "income",
+    {
+        "name": "other",
+        "type": "income", 
         "subcategories": []
-    }
-}
+    },
+]
 
 
 class Command(BaseCommand):
@@ -51,12 +59,13 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         Category.objects.all().delete()
 
-        for cat_name, cat_data in DEFAULT_CATEGORIES_MAP.items():
+        for cat_data in DEFAULT_CATEGORIES_MAP:
+            name = cat_data["name"]
             type = cat_data["type"]
-            category = Category.objects.create(name=cat_name, type=type)
-            sub_names = cat_data["subcategories"]
-            if sub_names is not None:
-                for sub_name in sub_names:
-                    Subcategory(category=category, name=sub_name).save()
+            category = Category.objects.create(name=name, type=type, is_default=True)
+            subcat_names = cat_data["subcategories"]
+            if subcat_names:
+                for subcat_name in subcat_names:
+                    Subcategory(category=category, name=subcat_name, is_default=True).save()
 
         self.stdout.write("Categories were recreated.")
