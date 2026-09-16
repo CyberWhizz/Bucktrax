@@ -28,7 +28,7 @@
             <span>Profile</span>
             <ul class="drop-menu">
               <li><span class="user-id">{{ request.user.email|truncatechars:20 }}</span></li>
-              <li><a href="#">Dashboard</a></li>
+              <li><a href="{% url 'transactions:dashboard' %}">Dashboard</a></li>
               <li><a href="#">Settings</a></li>
               <li><a href="{% url 'accounts:logout' %}">Log Out</a></li>
             </ul>

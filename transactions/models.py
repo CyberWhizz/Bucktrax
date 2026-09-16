@@ -1,6 +1,5 @@
 from django.db import models, transaction
-from django.db.models import Q
-from django.db.models.functions import Now
+from django.db.models import Q, Prefetch
 from django.conf import settings
 from django.utils import timezone
 
@@ -17,6 +16,10 @@ class BaseCategory(models.Model):
 
     def __str__(self):
         return self.name
+
+    def __repr__(self):
+        user = "system" if not self.user else self.user
+        return f"id {self.id} '{self.name}' by {user}"
 
 
 class Category(BaseCategory):
@@ -58,6 +61,30 @@ class Category(BaseCategory):
                 user=user, category=new_category, name=subcategory.name).save()
 
         return new_category
+
+    @classmethod
+    def get_user_categories(cls, user):
+        "Gets user categories with subcategories prefetched"
+
+        hidden_category_ids = UserHiddenCategory.get_hidden_categories_for(user)
+        hidden_subcategory_ids = UserHiddenCategory.get_hidden_subcategories_for(user)
+
+        user_categories = (
+            Category.objects.filter(Q(user=user) | Q(user__isnull=True))
+            .exclude(id__in=hidden_category_ids)
+            .prefetch_related(
+                Prefetch(
+                    "subcategories",
+                    queryset=Subcategory.objects.filter(
+                        Q(user=user) | Q(user__isnull=True)
+                    )
+                    .exclude(id__in=hidden_subcategory_ids)
+                    .order_by("id")
+                )
+            ).order_by("id")
+        )
+
+        return user_categories
 
 
 class Subcategory(BaseCategory):
@@ -118,6 +145,22 @@ class UserHiddenCategory(models.Model):
                 name="one_null_per_row",
             ),
         ]
+
+    @classmethod
+    def get_hidden_categories_for(cls, user):
+        ids = UserHiddenCategory.objects.filter(
+            user=user, category__isnull=False
+        ).values_list("category_id", flat=True)
+
+        return ids
+
+    @classmethod
+    def get_hidden_subcategories_for(cls, user):
+        ids = UserHiddenCategory.objects.filter(
+            user=user, subcategory__isnull=False
+        ).values_list("subcategory_id", flat=True)
+
+        return ids
 
     def __str__(self):
         cat_name = getattr(self.category, "name", None) if self.category else None

@@ -113,7 +113,7 @@ function createItem(csrftoken, element) {
     mode: 'same-origin',
     body: JSON.stringify({
       'name': form.name.value,
-      'category_id': categoryId,
+      'category': categoryId,
       'type': categoryType
     })
   })
@@ -141,7 +141,7 @@ function createItem(csrftoken, element) {
       categoryHeader.textContent = form.name.value.charAt(0).toUpperCase() + form.name.value.slice(1);
       categoryHeader.classList.add('item-title');
 
-      addButtons(categoryHeader, categoryType);
+      addButtons(categoryHeader, itemType);
 
       const categorySubcategories = document.createElement('ul');
       const button = document.createElement('button');
@@ -173,7 +173,7 @@ function createItem(csrftoken, element) {
       newSubcategoryItem.dataset.itemId = data.id;
       newSubcategoryItem.classList.add('item-title');
 
-      addButtons(newSubcategoryItem, categoryType);
+      addButtons(newSubcategoryItem, itemType);
 
       const ul = element.querySelector('ul');
       ul.append(newSubcategoryItem);
@@ -184,31 +184,6 @@ function createItem(csrftoken, element) {
   catch(errors => {
     console.error('Error:', errors);
     displayError(element, errors)
-  })
-}
-
-function deleteItem(csrftoken, event) {
-  const item = event.target.closest('[data-item-id]');
-  const itemType = event.target.dataset.itemType;
-  const itemId = item.dataset.itemId;
-  
-  fetch(`/dashboard/${itemType}/${itemId}/delete/`, {
-    method: 'POST',
-    headers: {'X-CSRFToken': csrftoken},
-    mode: 'same-origin'
-  })
-  .then(response => {
-    if (!response.ok) {
-      throw new Error(response.status);
-    }
-    return response.json();
-  })
-  .then(data => {
-    item.remove();
-  }).
-  catch(errors => {
-    console.error('Error:', errors.message);
-    displayError(event.target, errors)
   })
 }
 
@@ -227,7 +202,7 @@ function editItem(csrftoken, event) {
   }
 
   fetch(`${url}`, {
-    method: 'POST',
+    method: 'PATCH',
     headers: {
       'X-CSRFToken': csrftoken,
       'Content-Type': 'application/json'
@@ -244,17 +219,56 @@ function editItem(csrftoken, event) {
         throw errors;
       })
     }
+
     return response.json();
   })
   .then(data => {
     form.remove();
+    console.log(header)
+    const parent = header.parentElement;
+    if (parent.matches('div')) {
+      parent.dataset.itemId = data['id']
+    }
     header.textContent = newTitle.charAt(0).toUpperCase() + newTitle.slice(1);
     header.classList.remove('hidden');
     addButtons(header, type);
   })
   .catch(errors => {
-    console.error('Error:', errors.message);
-    displayError(event, errors);
+    console.error('Error:', errors);
+    displayError(event.target, errors);
+  })
+}
+
+function deleteItem(csrftoken, event) {
+  const item = event.target.closest('[data-item-id]');
+  const itemType = event.target.dataset.itemType;
+  const itemId = item.dataset.itemId;
+  
+  fetch(`/dashboard/${itemType}/${itemId}/delete/`, {
+    method: 'DELETE',
+    headers: {'X-CSRFToken': csrftoken},
+    mode: 'same-origin'
+  })
+  .then(response => {
+    if (!response.ok) {
+      return response.json()
+      .then(errors => {
+        throw errors;
+      })
+    }
+
+    if (response.status == 204) {
+      return null;
+    }
+    
+    return response.json();
+  })
+  .then(data => {
+    item.remove();
+  }).
+  catch(errors => {
+    console.error('Error:', errors);
+    displayError(event.target, errors)
   })
 }
 
@@ -286,10 +300,36 @@ function createForm(event) {
 }
 
 function displayError(element, errors) {
+  // we need to set the wrapper to append the error
+  // existing elements have buttons with item-id
+  let wrapper = element.closest('[data-item-id]');
+  if (!wrapper) {
+    // if not found then it's a new item with a form
+    wrapper = element.querySelector('form');
+  }
+  
+  if (!wrapper) {
+    console.error("Could not find the item wrapper.");
+    return;
+  }
+
+  const existingError = wrapper.querySelector('.errorlist');
+  if (existingError) {
+    existingError.remove();
+  }
+
   const errorMessage = document.createElement('p');
-  errorMessage.textContent = errors.errors;
+  for (const error of Object.values(errors)) {
+    errorMessage.textContent += error;
+  }
   errorMessage.classList.add('errorlist');
-  element.append(errorMessage);
+  console.log(element)
+  if (element.tagName === 'BUTTON' && element.dataset.itemType === 'subcategory') {
+    wrapper.after(errorMessage)
+  }
+  else {
+    wrapper.append(errorMessage);
+  }
 }
 
 function addButtons(element, level) {

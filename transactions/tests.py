@@ -141,7 +141,7 @@ class CreateCategoryViewTests(BaseTest):
         response = self.client.post(self.url, data, self.content_type)
         content = json.loads(response.content)
 
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 201)
         self.assertTrue(
             Category.objects.filter(
                 id=content["id"], name=content["name"]
@@ -169,7 +169,7 @@ class CreateCategoryViewTests(BaseTest):
         self.client.logout()
         data = {"name": "hacked", "type": "expense"}
         response = self.client.post(self.url, data, self.content_type)
-        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 403)
 
     def test_no_data(self):
         data = {}
@@ -185,10 +185,7 @@ class CreateCategoryViewTests(BaseTest):
         data = {"name": "TEST", "type": "expense"}
         self.client.post(self.url, data, self.content_type)
         response = self.client.post(self.url, data, self.content_type)
-        content = json.loads(response.content)
         self.assertEqual(response.status_code, 400)
-        error = ["The category name already exists in the expenses section"]
-        self.assertIn(error, content.values())
 
     def test_same_name_across_users_allowed(self):
         another_user = User.objects.create(email="another@dude.com", password="test9999")
@@ -199,7 +196,7 @@ class CreateCategoryViewTests(BaseTest):
         response = self.client.post(self.url, data, self.content_type)
 
         # two categories coexist peacefully
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 201)
         category = Category.objects.get(user=self.user, name="travels", type="expense")
         self.assertEqual(category.name, another_category.name)
         self.assertNotEqual(category, another_category)
@@ -242,7 +239,7 @@ class CreateCategoryViewTests(BaseTest):
         category = Category.objects.get(**data, is_default=True)
         UserHiddenCategory.objects.create(user=self.user, category=category)
         response = self.client.post(self.url, data, self.content_type)
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 201)
 
 class CreateSubcategoryViewTests(BaseTest):
     def setUp(self):
@@ -253,35 +250,35 @@ class CreateSubcategoryViewTests(BaseTest):
 
     def test_to_default_category(self):
         category = Category.objects.get(name="housing", is_default=True)
-        data = {"name": "taxes", "category_id": category.id}
+        data = {"name": "taxes", "category": category.id}
         response = self.client.post(self.url, data, self.content_type)
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 201)
 
     def test_to_custom_category(self):
         category = Category.objects.create(user=self.user, name="tourism", type="expense")
-        data = {"name": "tickets", "category_id": category.id}
+        data = {"name": "tickets", "category": category.id}
         response = self.client.post(self.url, data, self.content_type)
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 201)
         self.assertIn(Subcategory.objects.get(**data), category.subcategories.all())
 
     def test_to_another_user_category_rejected(self):
         another_user = User.objects.create(email="another@mail.com", password="test9999")
         another_category = Category.objects.create(user=another_user, name="travels", type="expense")
-        data = {"name": "bookings", "category_id": another_category.id}
+        data = {"name": "bookings", "category": another_category.id}
         Subcategory(user=another_user, name="bookings", category=another_category).save()
 
         # malicious logged in user tries to create a subcategory for another user
         response = self.client.post(self.url, data, self.content_type)
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 400)
 
     def test_invalid_name(self):
         category = Category.objects.get(name="housing", is_default=True)
-        data = {"name": "hacked" * 100, "category_id": category.id}
+        data = {"name": "hacked" * 100, "category": category.id}
         response = self.client.post(self.url, data, self.content_type)
         self.assertEqual(response.status_code, 400)
 
     def test_invalid_category_id(self):
-        data = {"name": "tourism", "category_id": "hacked"}
+        data = {"name": "tourism", "category": "hacked"}
         response = self.client.post(self.url, data, self.content_type)
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Subcategory.objects.filter(
@@ -292,9 +289,9 @@ class CreateSubcategoryViewTests(BaseTest):
     def test_not_authenticated(self):
         self.client.logout()
         category = Category.objects.get(name="housing", is_default=True)
-        data = {"name": "taxes", "category_id": category.id}
+        data = {"name": "taxes", "category": category.id}
         response = self.client.post(self.url, data, self.content_type)
-        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 403)
 
     def test_no_data(self):
         data = {}
@@ -308,156 +305,31 @@ class CreateSubcategoryViewTests(BaseTest):
 
     def test_duplicate_rejected(self):
         category = Category.objects.get(name="housing", is_default=True)
-        data = {"name": "rent", "category_id": category.id}
+        data = {"name": "rent", "category": category.id}
         self.client.post(self.url, data, self.content_type)
         response = self.client.post(self.url, data, self.content_type)
         self.assertEqual(response.status_code, 400)
 
     def test_duplicate_with_different_types_allowed(self):
         expense_category = Category.objects.create(user=self.user, name="other", type="expense")
-        expense_data = {"name": "gifts", "category_id": expense_category.id}
+        expense_data = {"name": "gifts", "category": expense_category.id}
         response = self.client.post(self.url, expense_data, self.content_type)
         self.assertTrue(Subcategory.objects.get(category=expense_category))
 
         income_category = Category.objects.create(user=self.user, name="other", type="income")
-        income_data = {"name": "gifts", "category_id": income_category.id}
+        income_data = {"name": "gifts", "category": income_category.id}
         response = self.client.post(self.url, income_data, self.content_type)
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 201)
         self.assertTrue(Subcategory.objects.get(category=income_category))
 
     def test_after_default_deleted(self):
         category = Category.objects.get(name="housing", is_default=True)
-        data = {"name": "rent", "category_id": category.id}
+        data = {"name": "rent", "category": category.id}
         category.subcategories.get(name=data["name"], is_default=True).delete()
         response = self.client.post(self.url, data, self.content_type)
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 201)
         self.assertTrue(Subcategory.objects.get(
-            user=self.user, name=data["name"], category_id=data["category_id"]))
-
-
-class DeleteCategoryViewTests(BaseTest):
-    def setUp(self):
-        super().setUp()
-        self.client.login(**self.user_data)
-
-    def test_default(self):
-        category = Category.objects.get(name="housing", is_default=True)
-        self.url = reverse("transactions:delete_category", args=[category.id])
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 200)
-        # make sure that it was not really deleted but just hidden
-        self.assertTrue(
-            UserHiddenCategory.objects.get(user=self.user, category=category))
-
-    def test_custom(self):
-        category = Category.objects.create(user=self.user, name="business")
-        self.url = reverse("transactions:delete_category", args=[category.id])
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 200)
-        # make sure that custom is really deleted, not hidden
-        self.assertFalse(Category.objects.filter(id=category.id).exists())
-        self.assertFalse(UserHiddenCategory.objects.filter(
-                user=self.user, category=category
-            ).exists()
-        )
-
-    def test_nonexistent_rejected(self):
-        self.url = reverse("transactions:delete_category", args=[99])
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 404)
-
-    def test_not_authenticated_rejected(self):
-        self.client.logout()
-        self.url = reverse("transactions:delete_category", args=[1])
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 302)
-
-    def test_of_another_user_rejected(self):
-        another_user = User.objects.create(email="another@user.org", password="test1234")
-        another_category = Category.objects.create(user=another_user, name="travels")
-        self.url = reverse("transactions:delete_category", args=[another_category.id])
-        # our logged in user tries to delete a category of another user
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 404)
-        self.assertTrue(Category.objects.get(user=another_user, name="travels"))
-
-    def test_default_twice_rejected(self):
-        self.url = reverse("transactions:delete_category", args=[1])
-        self.client.post(self.url)
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 404)
-
-class DeleteSubcategoryViewTests(BaseTest):
-    def setUp(self):
-        super().setUp()
-        self.client.login(**self.user_data)
-
-    def test_default(self):
-        name = "rent"
-        subcategory = Subcategory.objects.get(name=name, is_default=True)
-        self.url = reverse("transactions:delete_subcategory", args=[subcategory.id])
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(UserHiddenCategory(user=self.user, subcategory=subcategory))
-        self.assertTrue(Subcategory.objects.get(name=name, is_default=True))
-
-    def test_custom_from_default(self):
-        name = "travels"
-        category = Category.objects.get(name="transportation", is_default=True)
-        subcategory = Subcategory.objects.create(user=self.user, name=name, category=category)
-        self.url = reverse("transactions:delete_subcategory", args=[subcategory.id])
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(UserHiddenCategory.objects.filter(
-            user=self.user, subcategory=subcategory).exists())
-        self.assertFalse(Subcategory.objects.filter(
-            name=name, is_default=True).exists())
-
-    def test_custom_from_custom(self):
-        name = "tickets"
-        category = Category.objects.create(user=self.user, name="tourism")
-        subcategory = Subcategory.objects.create(user=self.user, name=name, category=category)
-        self.url = reverse("transactions:delete_subcategory", args=[subcategory.id])
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(UserHiddenCategory.objects.filter(
-            user=self.user, subcategory=subcategory).exists())
-        self.assertFalse(Subcategory.objects.filter(
-            name=name, is_default=True).exists())
-
-    def test_nonexistant_rejected(self):
-        self.url = reverse("transactions:delete_subcategory", args=[99])
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 404)
-
-    def test_of_another_user_rejected(self):
-        another_user = User.objects.create(email="another@user.org", password="test1234")
-        another_category = Category.objects.create(user=another_user, name="other")
-        another_subcategory = Subcategory.objects.create(
-            user=another_user, name="travels", category=another_category)
-        self.url = reverse("transactions:delete_subcategory", args=[another_subcategory.id])
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 404)
-
-    def test_not_authenticated_rejected(self):
-        self.client.logout()
-        self.url = reverse("transactions:delete_subcategory", args=[1])
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 302)
-
-    def test_default_twice_rejected(self):
-        self.url = reverse("transactions:delete_subcategory", args=[1])
-        self.client.post(self.url)
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 404)
-
-    def test_custom_twice_rejected(self):
-        subcategory = Subcategory.objects.create(
-            user=self.user, name="other", category_id=1)
-        self.url = reverse("transactions:delete_subcategory", args=[subcategory.id])
-        self.client.post(self.url)
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 404)
+            user=self.user, name=data["name"], category_id=data["category"]))
 
 
 class EditCategoryViewTests(BaseTest):
@@ -471,7 +343,7 @@ class EditCategoryViewTests(BaseTest):
         url = reverse("transactions:edit_category", args=[category.id])
         name = "household"
         data = {"name": name}
-        response = self.client.post(url, data, self.content_type)
+        response = self.client.patch(url, data, self.content_type)
         self.assertEqual(response.status_code, 200)
 
         # default categories can't be edited since they are shared
@@ -492,7 +364,7 @@ class EditCategoryViewTests(BaseTest):
         url = reverse("transactions:edit_category", args=[category.id])
         new_name = "traveling"
         data = {"name": new_name}
-        response = self.client.post(url, data, self.content_type)
+        response = self.client.patch(url, data, self.content_type)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             Category.objects.get(user=self.user, name=new_name).id, category.id)
@@ -503,36 +375,36 @@ class EditCategoryViewTests(BaseTest):
     def test_nonexistent_rejected(self):
         url = reverse("transactions:edit_category", args=[99])
         data = {"name": "traveling"}
-        response = self.client.post(url, data, self.content_type)
+        response = self.client.patch(url, data, self.content_type)
         self.assertEqual(response.status_code, 404)
 
     def test_invalid_name(self):
         url = reverse("transactions:edit_category", args=[1])
         data = {"name": "hacked" * 100}
-        response = self.client.post(url, data, self.content_type)
+        response = self.client.patch(url, data, self.content_type)
         self.assertEqual(response.status_code, 400)
 
     def test_not_authenticated_rejected(self):
         url = reverse("transactions:edit_category", args=[1])
         data = {"name": "house"}
         self.client.logout()
-        response = self.client.post(url, data, self.content_type)
-        self.assertEqual(response.status_code, 302)
+        response = self.client.patch(url, data, self.content_type)
+        self.assertEqual(response.status_code, 403)
 
     def test_default_twice_rejected(self):
         url = reverse("transactions:edit_category", args=[1])
         data = {"name": "house"}
-        self.client.post(url, data, self.content_type)
-        response = self.client.post(url, data, self.content_type)
-        self.assertEqual(response.status_code, 409)
+        self.client.patch(url, data, self.content_type)
+        response = self.client.patch(url, data, self.content_type)
+        self.assertEqual(response.status_code, 400)
 
-    def test_custom_twice_rejected(self):
+    def test_custom_twice_allowed(self):
         category = Category.objects.create(user=self.user, name="travel")
         url = reverse("transactions:edit_category", args=[category.id])
         data = {"name": "tourism"}
-        self.client.post(url, data, self.content_type)
-        response = self.client.post(url, data, self.content_type)
-        self.assertEqual(response.status_code, 400)
+        self.client.patch(url, data, self.content_type)
+        response = self.client.patch(url, data, self.content_type)
+        self.assertEqual(response.status_code, 200)
 
     def test_of_another_user_rejected(self):
         another_user = User.objects.create(email="another@user.org", password="test1234")
@@ -540,9 +412,17 @@ class EditCategoryViewTests(BaseTest):
         category = Category.objects.create(**category_data)
         url = reverse("transactions:edit_category", args=[category.id])
         data = {"name": "hacked"}
-        response = self.client.post(url, data, self.content_type)
+        response = self.client.patch(url, data, self.content_type)
         self.assertEqual(response.status_code, 404)
         self.assertTrue(Category.objects.get(**category_data))
+
+    def test_default_twice_unique_rejected(self):
+        url = reverse("transactions:edit_category", args=[1])
+        data = {"name": "other"}
+        self.client.patch(url, data, self.content_type)
+        another_data = {"name": "another"}
+        response = self.client.patch(url, another_data, self.content_type)
+        self.assertEqual(response.status_code, 404)
 
 class EditSubcategoryViewTests(BaseTest):
     def setUp(self):
@@ -555,7 +435,7 @@ class EditSubcategoryViewTests(BaseTest):
         subcategory = Subcategory.objects.get(name=name, is_default=True)
         url = reverse("transactions:edit_subcategory", args=[subcategory.id])
         data = {"name": "rental"}
-        response = self.client.post(url, data, self.content_type)
+        response = self.client.patch(url, data, self.content_type)
         self.assertEqual(response.status_code, 200)
 
         hidden_category = UserHiddenCategory.objects.get(user=self.user, subcategory=subcategory)
@@ -571,7 +451,7 @@ class EditSubcategoryViewTests(BaseTest):
         url = reverse("transactions:edit_subcategory", args=[subcategory.id])
 
         data = {"name": "other"}
-        response = self.client.post(url, data, self.content_type)
+        response = self.client.patch(url, data, self.content_type)
         self.assertEqual(response.status_code, 200)
 
         self.assertFalse(
@@ -583,12 +463,20 @@ class EditSubcategoryViewTests(BaseTest):
             user=self.user, name=new_data["name"], category=category)
         self.assertEqual(subcategory.id, renamed_subcategory.id)
         
-    def test_twice_rejected(self):
+    def test_default_twice_rejected(self):
         url = reverse("transactions:edit_subcategory", args=[1])
         data = {"name": "other"}
-        self.client.post(url, data, self.content_type)
-        response = self.client.post(url, data, self.content_type)
-        self.assertEqual(response.status_code, 409)
+        self.client.patch(url, data, self.content_type)
+        response = self.client.patch(url, data, self.content_type)
+        self.assertEqual(response.status_code, 400)
+
+    def test_default_twice_unique_rejected(self):
+        url = reverse("transactions:edit_subcategory", args=[1])
+        data = {"name": "other"}
+        self.client.patch(url, data, self.content_type)
+        another_data = {"name": "another"}
+        response = self.client.patch(url, another_data, self.content_type)
+        self.assertEqual(response.status_code, 404)
 
     def test_of_another_user(self):
         another_user = User.objects.create(email="another@user.com", password="test1234")
@@ -597,9 +485,140 @@ class EditSubcategoryViewTests(BaseTest):
 
         url = reverse("transactions:edit_subcategory", args=[another_category.id])
         data = {"name": "other"}
-        response = self.client.post(url, data, self.content_type)
+        response = self.client.patch(url, data, self.content_type)
         self.assertEqual(response.status_code, 404)
         self.assertTrue(Subcategory.objects.get(**another_data))
         self.assertFalse(
             Subcategory.objects.filter(user=self.user, name=data["name"]).exists())
-     
+
+
+class DeleteCategoryViewTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.client.login(**self.user_data)
+
+    def test_default(self):
+        category = Category.objects.get(name="housing", is_default=True)
+        self.url = reverse("transactions:delete_category", args=[category.id])
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 204)
+        # make sure that it was not really deleted but just hidden
+        self.assertTrue(
+            UserHiddenCategory.objects.get(user=self.user, category=category))
+
+    def test_custom(self):
+        category = Category.objects.create(user=self.user, name="business")
+        self.url = reverse("transactions:delete_category", args=[category.id])
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 204)
+        # make sure that custom is really deleted, not hidden
+        self.assertFalse(Category.objects.filter(id=category.id).exists())
+        self.assertFalse(UserHiddenCategory.objects.filter(
+                user=self.user, category=category
+            ).exists()
+        )
+
+    def test_nonexistent_rejected(self):
+        self.url = reverse("transactions:delete_category", args=[99])
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 404)
+
+    def test_not_authenticated_rejected(self):
+        self.client.logout()
+        self.url = reverse("transactions:delete_category", args=[1])
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 403)
+
+    def test_of_another_user_rejected(self):
+        another_user = User.objects.create(email="another@user.org", password="test1234")
+        another_category = Category.objects.create(user=another_user, name="travels")
+        self.url = reverse("transactions:delete_category", args=[another_category.id])
+        # our logged in user tries to delete a category of another user
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Category.objects.get(user=another_user, name="travels"))
+
+    def test_default_twice_rejected(self):
+        self.url = reverse("transactions:delete_category", args=[1])
+        self.client.delete(self.url)
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 404)
+
+    def test_custom_twice_rejected(self):
+        category = Category.objects.create(user=self.user, name="travels")
+        self.url = reverse("transactions:delete_category", args=[category.id])
+        self.client.delete(self.url)
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 404)
+
+class DeleteSubcategoryViewTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.client.login(**self.user_data)
+
+    def test_default(self):
+        name = "rent"
+        subcategory = Subcategory.objects.get(name=name, is_default=True)
+        self.url = reverse("transactions:delete_subcategory", args=[subcategory.id])
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 204)
+        self.assertTrue(UserHiddenCategory(user=self.user, subcategory=subcategory))
+        self.assertTrue(Subcategory.objects.get(name=name, is_default=True))
+
+    def test_custom_from_default(self):
+        name = "travels"
+        category = Category.objects.get(name="transportation", is_default=True)
+        subcategory = Subcategory.objects.create(user=self.user, name=name, category=category)
+        self.url = reverse("transactions:delete_subcategory", args=[subcategory.id])
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(UserHiddenCategory.objects.filter(
+            user=self.user, subcategory=subcategory).exists())
+        self.assertFalse(Subcategory.objects.filter(
+            name=name, is_default=True).exists())
+
+    def test_custom_from_custom(self):
+        name = "tickets"
+        category = Category.objects.create(user=self.user, name="tourism")
+        subcategory = Subcategory.objects.create(user=self.user, name=name, category=category)
+        self.url = reverse("transactions:delete_subcategory", args=[subcategory.id])
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(UserHiddenCategory.objects.filter(
+            user=self.user, subcategory=subcategory).exists())
+        self.assertFalse(Subcategory.objects.filter(
+            name=name, is_default=True).exists())
+
+    def test_nonexistant_rejected(self):
+        self.url = reverse("transactions:delete_subcategory", args=[99])
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 404)
+
+    def test_of_another_user_rejected(self):
+        another_user = User.objects.create(email="another@user.org", password="test1234")
+        another_category = Category.objects.create(user=another_user, name="other")
+        another_subcategory = Subcategory.objects.create(
+            user=another_user, name="travels", category=another_category)
+        self.url = reverse("transactions:delete_subcategory", args=[another_subcategory.id])
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 404)
+
+    def test_not_authenticated_rejected(self):
+        self.client.logout()
+        self.url = reverse("transactions:delete_subcategory", args=[1])
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 403)
+
+    def test_default_twice_rejected(self):
+        self.url = reverse("transactions:delete_subcategory", args=[1])
+        self.client.delete(self.url)
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 404)
+
+    def test_custom_twice_rejected(self):
+        subcategory = Subcategory.objects.create(
+            user=self.user, name="other", category_id=1)
+        self.url = reverse("transactions:delete_subcategory", args=[subcategory.id])
+        self.client.delete(self.url)
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, 404)

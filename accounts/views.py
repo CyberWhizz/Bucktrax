@@ -10,7 +10,7 @@ def register(request):
         if form.is_valid():
             user = form.save()
             auth.login(request, user)
-            return redirect("pages:home")
+            return redirect("transactions:dashboard")
     else:
         form = forms.RegistrationForm()
 
