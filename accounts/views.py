@@ -10,7 +10,7 @@ def register(request):
         if form.is_valid():
             user = form.save()
             auth.login(request, user)
-            return redirect("transactions:dashboard")
+            return redirect("transactions:transactions")
     else:
         form = forms.RegistrationForm()
 
@@ -22,7 +22,7 @@ def login(request):
         form = forms.LoginForm(request, data=request.POST)
         if form.is_valid():
             auth.login(request, form.user)
-            return redirect("transactions:dashboard")
+            return redirect("transactions:transactions")
     else:
         form = forms.LoginForm()
 

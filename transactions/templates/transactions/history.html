@@ -1,0 +1,60 @@
+{% extends "transactions/base.html" %}
+{% load static %}
+
+{% block title %}Transactions{% endblock %}
+
+{% block content %}
+  <div class="main">
+    <a href="{% url 'transactions:export_transactions' %}">
+      <button type="submit" id="dwnld-btn">Export CSV</button>
+    </a>
+
+    <table>
+        <tr>
+          <th>Date</th>
+          <th>Flow</th>
+          <th>Category</th>
+          <th>Subcategory</th>
+          <th>Currency</th>
+          <th>Amount</th>
+          <th>Note</th>
+        </tr>
+      {% for tx in page_obj %}
+        <tr>
+          <td>{{ tx.date}}</td>
+          <td>{{ tx.flow|title }}</td>
+          <td>{{ tx.category_name|title }}</td>
+          <td>
+            {% if tx.subcategory %}
+              {{ tx.subcategory_name|title }}
+            {% else %}
+              {{ "-" }}
+            {% endif %}
+          </td>
+          <td>{{ tx.currency }}</td>
+          <td>{{ tx.amount_original }}</td>
+          <td>{{ tx.note }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+
+    <div class="pagination">
+      <span class="step-links">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}" class="prev-btn"><</a>
+        {% endif %}
+
+        <span class="current">
+          Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+        </span>
+        
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}" class="next-btn">></a>
+        {% endif %}
+      </span>
+    </div>
+  </div>
+
+  <script src="{% static 'transactions/js/main.js' %}"></script>
+{% endblock %}
+

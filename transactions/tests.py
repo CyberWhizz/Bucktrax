@@ -1,12 +1,12 @@
 import json
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
-from django.db.models import Subquery, Prefetch, Q
 from django.db.utils import IntegrityError
 from django.urls import reverse
 
-from .models import Category, Subcategory, UserHiddenCategory
-from django.contrib.auth import get_user_model
+from .models import Category, Subcategory, UserHiddenCategory, Transaction
+from .management.commands import populate_categories
 
 User = get_user_model()
 
@@ -622,3 +622,161 @@ class DeleteSubcategoryViewTests(BaseTest):
         self.client.delete(self.url)
         response = self.client.delete(self.url)
         self.assertEqual(response.status_code, 404)
+
+class GetChoicesTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.client.login(**self.user_data)
+
+    def test_category(self):
+        value = "expense"
+        self.url = reverse("transactions:get_category_choices", args=[value])
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+
+        expense_categories = Category.objects.filter(type=value)
+        content = json.loads(response.content)
+        self.assertEqual(
+            [item.id for item in expense_categories], 
+            [item["id"] for item in content]
+        )
+
+    def test_category_invalid_type_rejected(self):
+        value = "hacked"
+        self.url = reverse("transactions:get_category_choices", args=[value])
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 400)
+
+    def test_subcategory(self):
+        id = 1
+        self.url = reverse("transactions:get_subcategory_choices", args=[id])
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+
+        subcategories = Subcategory.objects.filter(category_id=id)
+        content = json.loads(response.content)
+        self.assertEqual(
+            [item.id for item in subcategories],
+            [item["id"] for item in content]
+        )
+
+    def test_subcategory_invalid_id_rejected(self):
+        id = 999
+        self.url = reverse("transactions:get_subcategory_choices", args=[id])
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 404)
+
+class CreateTransactionTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.client.login(**self.user_data)
+        self.url = reverse("transactions:create_transaction")
+        self.content_type = "application/json"
+        self.data = {
+            "flow": "expense",
+            "category": 1,
+            "subcategory": 1,
+            "currency": "USD",
+            "amount_original": 100,
+            "note": ""
+        }
+
+    def test_default(self):
+        response = self.client.post(self.url, self.data, self.content_type)
+        self.assertEqual(response.status_code, 201)
+        tx = Transaction.objects.get(user=self.user)
+        self.assertEqual(tx.amount_original, tx.amount_base)
+
+    # TODO
+    def test_different_currency(self):
+        pass
+
+    def test_unauthorized_category_rejected(self):
+        another_user = User.objects.create(email="another@mail.com", password="test9999")
+        another_category = Category.objects.create(user=another_user, name="travels", type="expense")
+        self.data["category"] = another_category.id
+        response = self.client.post(self.url, self.data, self.content_type)
+        self.assertEqual(response.status_code, 404)
+
+    def test_unauthorized_subcategory_rejected(self):
+        another_user = User.objects.create(email="another@mail.com", password="test9999")
+        another_subcategory = Subcategory.objects.create(user=another_user, name="travels", category_id=1)
+        self.data["subcategory"] = another_subcategory.id
+        response = self.client.post(self.url, self.data, self.content_type)
+        self.assertEqual(response.status_code, 404)
+
+    def test_negative_amount_rejected(self):
+        self.data["amount_original"] = -100
+        response = self.client.post(self.url, self.data, self.content_type)
+        self.assertEqual(response.status_code, 400)
+        tx = Transaction.objects.filter(amount_original__lte=0)
+        self.assertFalse(tx)
+
+class EditTransactionTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.client.login(**self.user_data)
+        self.content_type = "application/json"
+        self.data = {
+            "flow": "expense",
+            "category": 1,
+            "subcategory": 1,
+            "currency": "USD",
+            "amount_original": 100,
+            "note": ""
+        }
+
+    def test_default(self):
+        url_create = reverse("transactions:create_transaction")
+        self.client.post(url_create, self.data, self.content_type)
+
+        tx = Transaction.objects.get(user=self.user, amount_original=100)
+        self.data["amount_original"] = 250
+        url_update = reverse("transactions:edit_transaction", args=[tx.id])
+        response = self.client.patch(url_update, self.data, self.content_type)
+
+        upd_tx = Transaction.objects.get(id=tx.id)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(upd_tx.amount_original, 250)
+
+    def test_different_currency(self):
+        pass
+
+    def test_unauthorized_rejected(self):
+        data = self.data.copy()
+        category = Category.objects.get(id=self.data["category"])
+        data["category"] = category
+        subcategory = Subcategory.objects.get(id=self.data["subcategory"])
+        data["subcategory"] = subcategory
+        data["amount_base"] = self.data["amount_original"]
+
+        another_user = User.objects.create(email="another@mail.com", password="test9999")
+        another_tx = Transaction.objects.create(user=another_user, **data)
+
+        url = reverse("transactions:edit_transaction", args=[another_tx.id])
+        self.data["amount_original"] = 1
+        response = self.client.patch(url, self.data, self.content_type)
+        self.assertEqual(response.status_code, 404)
+
+class DeleteTransactionTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.client.login(**self.user_data)
+        self.data = {
+            "flow": "expense",
+            "category": 1,
+            "subcategory": 1,
+            "currency": "USD",
+            "amount_original": 100,
+            "note": ""
+        }
+
+    def test_default(self):
+        data = self.data.copy()
+        data["category"] = Category.objects.get(id=self.data["category"])
+        data["subcategory"] = Subcategory.objects.get(id=self.data["subcategory"])
+        data["amount_base"] = data["amount_original"]
+        tx = Transaction.objects.create(user=self.user, **data)
+        url = reverse("transactions:delete_transaction", args=[tx.id])
+        response = self.client.delete(url)
+        self.assertEqual(response.status_code, 204)

@@ -1,7 +1,8 @@
 from django.db.models import Q, OuterRef, Exists
 from rest_framework import serializers
+from rest_framework.exceptions import NotFound
 
-from .models import Category, Subcategory, UserHiddenCategory
+from .models import Category, Subcategory, UserHiddenCategory, Transaction
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -71,4 +72,43 @@ class SubcategorySerializer(serializers.ModelSerializer):
                 "name": f"The subcategory name already exists in this category"})
 
         return data
-  
+
+
+class TransactionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Transaction
+        fields = [
+            "id", "date", "flow", "category", "category_name", 
+            "subcategory", "subcategory_name", 
+            "currency", "amount_original", "note"
+        ]
+        read_only_fields = ["id", "category_name", "subcategory_name"]
+        extra_kwargs = {"category": {"required": True, "allow_null": False}}
+
+    def validate_category(self, value):
+        user = self.context.get("user")
+        if not value.is_default and value.user != user:
+            raise NotFound()
+        return value
+
+    def validate_subcategory(self, value):
+        if not value:
+            return
+        
+        user = self.context.get("user")
+        if not value.is_default and value.user != user:
+            raise NotFound()
+        return value
+
+    def calculate_base_amount(self, currency, amount):
+        if currency == "USD":
+            return amount
+
+        # TODO connect api for calculating base for different currs
+        
+    def create(self, validated_data):
+        currency = validated_data["currency"]
+        amount = validated_data["amount_original"]
+        validated_data["amount_base"] = self.calculate_base_amount(currency, amount)
+        return self.Meta.model.objects.create(**validated_data)
+

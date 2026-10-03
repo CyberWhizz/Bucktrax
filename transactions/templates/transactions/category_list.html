@@ -1,12 +1,12 @@
 {% for category in categories %}
   <div class="category-container" data-item-id="{{ category.id }}">
-    <h2 class="item-title">
+    <h3 class="item-title">
       {{ category|title }} 
       <span>
         <button type="button" class="edit-btn" data-item-type="category">🖊</button>
         <button type="button" class="del-btn" data-item-type="category">🗑</button>
       </span>
-    </h2>
+    </h3>
     <ul>
       {% for subcategory in category.subcategories.all %}
         <li class="item-title" data-item-id="{{ subcategory.id }}">

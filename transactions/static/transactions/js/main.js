@@ -23,38 +23,80 @@ document.addEventListener('DOMContentLoaded', () => {
 
     resetItemVisibility(event, categoryList);
 
-    const container = event.target.closest('.category-container');
-    if (!container) return;
-    const button = container.querySelector('.new-category-btn, .new-subcategory-btn');
-    if (!button) return;
+    const sidebar = event.target.closest('.sidebar');
+    if (sidebar) {
+      const container = event.target.closest('.category-container');
+      if (!container) return;
+      const button = container.querySelector('.new-category-btn, .new-subcategory-btn');
+      if (!button) return;
 
-    if (container && button.contains(event.target)) {
-      toggleItem(event, container);
+      if (container && button.contains(event.target)) {
+        toggleItem(event, container);
+      }
+
+      if (event.target.className == 'del-btn') {
+        deleteItem(csrftoken, event);
+      }
+
+      if (event.target.className == 'edit-btn') {
+        createForm(event);
+      }
     }
 
-    if (event.target.className == 'del-btn') {
-      deleteItem(csrftoken, event);
+    const modal = document.querySelector('.modal');
+    const transaction = event.target.closest('.transaction');
+    const form = modal.querySelector('.transaction-form');
+    if (transaction) {
+      if (event.target.className == 'tx-del-btn') {
+        deleteTransaction(csrftoken, transaction);
+        return;
+      }
+
+      modal.classList.add('visible');
+      // add this attr so that sumbit listener knows which action to perform
+      form.dataset.action = 'edit';
+      form.dataset.txId = transaction.id;
+      prepopulateTransactionForm(form, transaction.id);
     }
 
-    if (event.target.className == 'edit-btn') {
-      createForm(event);
+    const newTxBtn = event.target.closest('#add-tx-btn');
+    if (newTxBtn) {
+      modal.classList.add('visible');
+      form.dataset.action = 'create';
+    }
+
+    const closeBtn = event.target.closest('.close');
+    if (closeBtn) {
+      modal.classList.remove('visible');
     }
   });
 
   document.addEventListener('submit', (event) => {
+    event.preventDefault();
     const container = event.target.closest('.category-container');
     const form = event.target;
 
-    if (!container) return
-    
-    event.preventDefault();
-
     if (form.matches('.new-category-form, .new-subcategory-form')) {
+      if (!container) return
       createItem(csrftoken, container);
     }
     if (form.classList.contains('item-form')) {
-      editItem(csrftoken, event)
+      editItem(csrftoken, event);
     }
+    if (form.classList.contains('transaction-form')) {
+      if (form.dataset.action == 'create') {
+        createTransaction(csrftoken, form); 
+      }
+      else if (form.dataset.action == 'edit') {  
+        editTransaction(csrftoken, form)
+        form.dataset.txId = '';
+      }
+      document.querySelector('.modal').classList.remove('visible');
+    }
+  })
+
+  document.addEventListener('change', (event) => {
+    changeTransactionForm(event)
   })
 });
 
@@ -224,7 +266,6 @@ function editItem(csrftoken, event) {
   })
   .then(data => {
     form.remove();
-    console.log(header)
     const parent = header.parentElement;
     if (parent.matches('div')) {
       parent.dataset.itemId = data['id']
@@ -323,7 +364,6 @@ function displayError(element, errors) {
     errorMessage.textContent += error;
   }
   errorMessage.classList.add('errorlist');
-  console.log(element)
   if (element.tagName === 'BUTTON' && element.dataset.itemType === 'subcategory') {
     wrapper.after(errorMessage)
   }
@@ -350,4 +390,289 @@ function addButtons(element, level) {
   span.append(delBtn);
 
   element.append(span);
+}
+
+function changeTransactionForm(event) {
+  const form = event.target.closest('form');
+  const name = event.target.name;
+  const value = event.target.value;
+
+  updateDropdown(form, name, value);
+}
+
+function updateDropdown(form, name, value) {
+  const nameMapping = {
+    'flow': '#id_category',
+    'category': '#id_subcategory'
+  }
+
+  if (!(name in nameMapping)) {
+    return;
+  }
+
+  form.querySelectorAll('.errorlist').forEach(elem => elem.remove());
+
+  if (!value) {
+    const error = document.createElement('span');
+    error.classList.add('errorlist');
+    field = form.querySelector('#id_category');
+    const message = 'This category was deleted';
+    error.innerText = message;
+    field.after(error);
+    return;
+  }
+
+  return fetch(`/dashboard/transactions/get_choices/${name}/${value}/`, {
+    method: 'GET',
+    headers: {'Content-Type': 'application/json'},
+    mode: 'same-origin',
+  })
+  .then(response =>  {
+    if (!response.ok) {
+      return response.json().then(errors => {
+        throw errors;
+      })
+    }
+    return response.json();
+  })
+  .then(data => {
+    const select = form.querySelector(nameMapping[name]);
+    select.textContent = '';
+
+    const firstOption = document.createElement('option');
+    firstOption.value = '';
+    firstOption.selected = true;
+    firstOption.textContent = '- Select an option -';
+    select.append(firstOption);
+
+    data.forEach(optionData => {
+      const option = document.createElement('option');
+      option.value = optionData.id;
+      option.textContent = optionData.name;
+      select.append(option);
+    })
+  })
+  .catch(errors => {
+    console.error('Error:', errors);
+    displayError(form, errors);
+  })
+}
+
+function createTransaction(csrftoken, form) {
+  const flow = form.querySelector('#id_flow').value;
+  const category = form.querySelector('#id_category').value;
+  const subcategory = form.querySelector('#id_subcategory').value;
+  const currency = form.querySelector('#id_currency').value;
+  const amountOriginal = form.querySelector('#id_amount_original').value;
+  const note = form.querySelector('#id_note').value;
+  const date = form.querySelector('#id_date').value;
+
+  fetch('/dashboard/transaction/create/', {
+    method: 'POST',
+        headers: {
+      'X-CSRFToken': csrftoken,
+      'Content-Type': 'application/json'
+    },
+    mode: 'same-origin',
+    body: JSON.stringify({
+      'flow': flow,
+      'category': category,
+      'subcategory': subcategory,
+      'currency': currency,
+      'amount_original': amountOriginal,
+      'note': note,
+      'date': date,
+    })
+  })
+  .then(response => {
+    if (!response.ok) {
+      return response.json()
+      .then(errors => {
+        throw errors;
+      })
+    }
+    return response.json();
+  })
+  .then(data => {
+    const div = document.createElement('div');
+    div.classList.add('transaction');
+    div.id = data['id'];
+    const header = document.querySelector('.transactions-list').querySelector('h2');
+    header.after(div);
+
+    const span1 = document.createElement('span');
+    span1.classList.add('date');
+    const date = new Date(data['date']);
+    const formattedDate = date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: '2-digit',
+      year: 'numeric'
+    });
+    span1.innerText = formattedDate;
+    div.append(span1);
+
+    const span2 = document.createElement('span');
+    span2.classList.add('category');
+    const cat_name = data['category_name'];
+    span2.innerText = cat_name.charAt(0).toUpperCase() + cat_name.slice(1);
+    if (data['subcategory']) {
+      const subcat_name = data['subcategory_name'];
+      span2.innerText += ' -> ' + subcat_name.charAt(0).toUpperCase() + subcat_name.slice(1);
+
+    }
+    div.append(span2);
+
+    const span3 = document.createElement('span');
+    if (data['flow'] == 'expense') {
+      span3.classList.add('amount', 'expense');
+      span3.innerText = `- ${data['amount_original']} ${data['currency']}`;
+    }
+    else {
+      span3.classList.add('amount', 'income');
+      span3.innerText = `+ ${data['amount_original']} ${data['currency']}`;
+    }
+    div.append(span3);
+
+    if (data['note']) {
+      const span4 = document.createElement('span');
+      span4.classList.add('note');
+      span4.innerText = data['note'];
+      div.append(span4);
+    }
+  })
+  .catch(errors => {
+    console.error('Error:', errors);
+    displayError(form, errors);
+  })
+}
+
+function prepopulateTransactionForm(form, id) {
+  fetch(`/dashboard/transaction/${id}/get`, {
+    method: 'GET',
+    headers: {'Content-Type': 'application/json'},
+    mode: 'same-origin'
+  }).then(response => {
+    if (!response.ok) {
+      return response.json().then(errors => {
+        throw errors;
+      })
+    }
+    return response.json();
+  })
+  .then(data => {
+    // set static values first
+    form.querySelector('#id_date').value = data['date'];
+    form.querySelector('#id_currency').value = data['currency'];
+    form.querySelector('#id_amount_original').value = data['amount'];
+    form.querySelector('#id_note').value = data['note'];
+  
+    // set values that will change other values
+    form.querySelector('#id_flow').value = data['flow'];
+    updateDropdown(form, 'flow', data['flow'])
+    .then(() => {
+      form.querySelector('#id_category').value = data['category'];
+      updateDropdown(form, 'category', data['category'])
+      .then(() => {
+        form.querySelector('#id_subcategory').value = data['subcategory'];
+      });
+    });
+  })
+}
+
+function editTransaction(csrftoken, form) {
+  const id = form.dataset.txId;
+  const flow = form.querySelector('#id_flow').value;
+  const category = form.querySelector('#id_category').value;
+  const subcategory = form.querySelector('#id_subcategory').value;
+  const currency = form.querySelector('#id_currency').value;
+  const amountOriginal = form.querySelector('#id_amount_original').value;
+  const note = form.querySelector('#id_note').value;
+  const date = form.querySelector('#id_date').value;
+
+  fetch(`/dashboard/transaction/${id}/edit/`, {
+    method: 'PATCH',
+    headers: {
+      'X-CSRFToken': csrftoken,
+      'Content-Type': 'application/json'
+    },
+    mode: 'same-origin',
+    body: JSON.stringify({
+      'id': id,
+      'flow': flow,
+      'category': category,
+      'subcategory': subcategory,
+      'currency': currency,
+      'amount_original': amountOriginal,
+      'note': note,
+      'date': date
+    })
+  })
+  .then(response => {
+    if (!response.ok) {
+      return response.json()
+      .then(errors => {
+        throw errors;
+      })
+    }
+    return response.json();
+  })
+  .then(data => {
+    const tx = document.getElementById(id);
+
+    const catName = data['category_name'];
+    tx.querySelector('.category').innerText = catName.charAt(0).toUpperCase() + catName.slice(1);
+    if (data['subcategory']) {
+      const subcatName = data['subcategory_name'];
+      tx.querySelector('.category').innerText += ' -> ' + subcatName.charAt(0).toUpperCase() + subcatName.slice(1)
+    }
+
+    const date = new Date(data['date']);
+    const formattedDate = date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: '2-digit',
+      year: 'numeric'
+    });
+    tx.querySelector('.date').innerText = formattedDate;
+
+    const amountSpan = tx.querySelector('.amount');
+    let amount;
+    if (data['flow'] == 'expense') {
+      amount = `-${data['amount_original']} ${data['currency']}`;
+      amountSpan.classList.replace('income', 'expense')
+    }
+    else {
+      amount = `+${data['amount_original']} ${data['currency']}`;
+      amountSpan.classList.replace('expense', 'income')
+    }
+    tx.querySelector('.amount').innerText = amount;
+  })
+  .catch(errors => {
+    console.error('Error:', errors);
+    displayError(form, errors);
+  })
+}
+
+function deleteTransaction(csrftoken, tx) {
+  fetch(`/dashboard/transaction/${tx.id}/delete/`, {
+    method: 'DELETE',
+    headers: {
+      'X-CSRFToken': csrftoken,
+      'Content-Type': 'application/json'
+    },
+    mode: 'same-origin'
+  })
+  .then(response => {
+    if (!response.ok) {
+      return response.json().then(errors => {
+        throw errors;
+      })
+    }
+    return response.json;
+  })
+  .then(() => {
+    tx.remove();
+  })
+  .catch(errors => {
+    console.error('Error:', errors);
+  })
 }

@@ -1,7 +1,7 @@
 from django import forms
 from django.db.models import Q
 
-from .models import Category, Subcategory, UserHiddenCategory
+from .models import Category, Subcategory, UserHiddenCategory, Transaction
 
 
 class CategoryForm(forms.ModelForm):
@@ -72,4 +72,15 @@ class SubcategoryForm(forms.ModelForm):
                         "name", f"The subcategory name already exists in this category")
 
         return self.cleaned_data
-    
+
+class TransactionForm(forms.ModelForm):
+    class Meta:
+        model = Transaction
+        fields = ["date", "flow", "category", "subcategory", "currency", "amount_original", "note"]
+        labels = {"amount_original": "Amount"}
+
+    def __init__(self, *args, **kwargs):
+        expense_categories = kwargs.pop("expense_categories")
+        super().__init__(*args, **kwargs)
+        self.fields["category"].queryset = expense_categories
+        self.fields["subcategory"].queryset = Subcategory.objects.none()
