@@ -1,6 +1,6 @@
-[class*="btn"], [class*="btn"]:hover {
-    all: unset;
-    cursor: pointer;
+input, select {
+    padding: 5px;
+    border-radius: 5px;
 }
 
 .content {
@@ -8,83 +8,6 @@
     align-items: flex-start;
     justify-content: left;
 }
-
-.sidebar {
-    width: 20%;
-    background-color: aliceblue;
-}
-
-h1, h2 {
-    margin-top: 10px;
-}
-
-.category-container {
-    text-align: left;
-    padding: 10px 20px;
-}
-
-.new-category-btn {
-    font-family: "Libre Baskerville";
-    font-size: 18px;
-}
-
-.new-category-btn:hover {
-    font-family: "Libre Baskerville";
-    font-size: 18px;
-}
-
-.category-container ul {
-    display: block;
-    text-align: left;
-}
-
-.category-container h2 {
-    font-size: 18px;
-}
-
-.new-subcategory-btn, .new-category-btn {
-    color: gray;
-}
-
-.new-subcategory-btn:hover, .new-category-btn:hover {
-    color: gray;
-    text-decoration: underline;
-}
-
-.new-category-form, .new-subcategory-form, .item-form {
-    display: none;
-}
-
-.new-category-form.visible, .new-subcategory-form.visible, .item-form.visible {
-    display: block;
-}
-
-.new-category-btn, .new-subcategory-btn {
-    display: block;
-}
-
-.new-category-btn.hidden, .new-subcategory-btn.hidden, .item-title.hidden {
-    display: none;
-}
-
-.item-title {
-    display: flex;
-    justify-content: space-between;
-}
-
-.del-btn, .edit-btn {
-    cursor: pointer;
-    visibility: hidden;
-}
-
-.item-title:hover .del-btn, .item-title:hover .edit-btn {
-    visibility: visible;
-}
-
-.del-btn:hover, .edit-btn:hover {
-    color: red;
-}
-
 
 #add-tx-btn {
     margin-top: 20px;
@@ -125,11 +48,6 @@ h1, h2 {
     text-transform: uppercase;
 }
 
-input, select {
-    padding: 5px;
-    border-radius: 5px;
-}
-
 .transactions-list {
     margin-top: 50px;
 }
@@ -152,17 +70,21 @@ input, select {
 }
 
 .tx-del-btn {
-    font-size: 30px !important;
-    position: absolute !important;
-    right: -30px !important;
-    top: 10px !important;
+    background-color: initial;
+    box-shadow: initial;
+    font-size: 30px;
+    position: absolute;
+    right: -30px;
+    top: 10px;
     opacity: 0;
-    transition: opacity 0.2s ease !important;
+    transition: opacity 0.2s ease;
 }
 
 .tx-del-btn:hover {
-    opacity: 1 !important;
-    color: red !important;
+    background-color: initial;
+    box-shadow: initial;
+    opacity: 1;
+    color: red;
 }
 
 .transaction:hover {
@@ -219,7 +141,7 @@ tr:hover {
 }
 
 a {
-    color: gray;
+    color: var(--color-text-subtle);
 }
 
 #dwnld-btn {
@@ -243,4 +165,21 @@ a {
     background-color: var(--color-accent);
     padding: 5px 10px;
     border-radius: 3px;
+}
+
+.main > .error-wrapper > .errorlist {
+    width: fit-content; 
+    background-color: antiquewhite;
+    padding: 10px;
+    margin: 20px auto 0;
+    border-radius: 5px;
+}
+
+.transaction .errorlist {
+    position: absolute;
+    bottom: 5px;
+    text-align: center;
+    left: 0;
+    right: 0;
+    margin: auto;
 }

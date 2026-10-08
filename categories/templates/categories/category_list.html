@@ -1,16 +1,16 @@
 {% for category in categories %}
   <div class="category-container" data-item-id="{{ category.id }}">
-    <h3 class="item-title">
-      {{ category|title }} 
+    <div class="title-container">
+      <h3 class="item-title">{{ category|title }}</h3>
       <span>
         <button type="button" class="edit-btn" data-item-type="category">🖊</button>
         <button type="button" class="del-btn" data-item-type="category">🗑</button>
       </span>
-    </h3>
+    </div>
     <ul>
       {% for subcategory in category.subcategories.all %}
         <li class="item-title" data-item-id="{{ subcategory.id }}">
-          {{ subcategory|title }}
+          <p>{{ subcategory|title }}</p>
           <span>
             <button type="button" class="edit-btn" data-item-type="subcategory">🖊</button>
             <button type="button" class="del-btn" data-item-type="subcategory">🗑</button>
@@ -19,7 +19,7 @@
       {% endfor %}
     </ul>
     <button class="new-subcategory-btn" data-item-type="subcategory">+ New subcategory</button>
-    <form action="{% url 'transactions:create_subcategory' %}" method="post" class="new-subcategory-form">
+    <form action="{% url 'categories:create_subcategory' %}" method="post" class="new-subcategory-form">
       {% csrf_token %}
       {% for field in subcategory_form %}
         {{ field }}
@@ -31,7 +31,7 @@
 
 <div class="category-container new-category">
   <button class="new-category-btn" data-item-type="category">+ New category</button>
-  <form action="{% url 'transactions:create_category' %}" method="post" class="new-category-form">
+  <form action="{% url 'categories:create_category' %}" method="post" class="new-category-form">
     {% csrf_token %}
     {% for field in category_form %}
       {{ field }}

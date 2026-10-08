@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "pages.apps.PagesConfig",
     "accounts.apps.AccountsConfig",
+    "categories.apps.CategoriesConfig",
     "transactions.apps.TransactionsConfig",
     "rest_framework",
 ]

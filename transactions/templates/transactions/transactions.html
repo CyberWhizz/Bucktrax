@@ -5,21 +5,21 @@
 
 {% block content %}
   <div class="sidebar">
-    <div class="category-list" data-category-type="expense">
+    <div class="category-list" data-category-flow="expense">
       <h2>Expenses</h2>
-      {% include "transactions/category_list.html" with categories=expense_categories %}
+      {% include "categories/category_list.html" with categories=expense_categories %}
     </div>
 
-    <div class="category-list" data-category-type="income">
+    <div class="category-list" data-category-flow="income">
       <h2>Income</h2>
-      {% include "transactions/category_list.html" with categories=income_categories %}
+      {% include "categories/category_list.html" with categories=income_categories %}
     </div>
   </div>
 
   <div class="main">
     <button id="add-tx-btn">+ New transaction</button>
     <div class="modal">
-      <form action="{% url 'transactions:create_transaction' %}" method="post" class="transaction-form">
+      <form action="{% url 'transactions:create' %}" method="post" class="transaction-form">
         {% csrf_token %}
         <span class="close">&times;</span>
         {% for field in transaction_form %}
@@ -37,7 +37,7 @@
           <span class="category">
             {{ tx.category_name|title }}
             {% if tx.subcategory_name %} 
-              -> {{ tx.subcategory_name|title }}</span>
+              -> {{ tx.subcategory_name|title }}
             {% endif %}
           </span>
           <span class="{% if tx.flow == "expense" %}amount expense{% else %}amount income{% endif %}">
@@ -57,6 +57,7 @@
     </div>
   </div>
 
+  <script src="{% static 'js/main.js' %}"></script>
+  <script src="{% static 'categories/js/main.js' %}"></script>
   <script src="{% static 'transactions/js/main.js' %}"></script>
 {% endblock %}
-

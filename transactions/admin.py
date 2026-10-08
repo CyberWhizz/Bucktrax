@@ -1,18 +1,15 @@
 from django.contrib import admin
-
-from .models import Category, Subcategory, UserHiddenCategory
-
-
-@admin.register(Category)
-class CategoryAdmin(admin.ModelAdmin):
-    list_display = ["id", "user", "name", "type", "is_default"]
+from .models import Transaction
 
 
-@admin.register(Subcategory)
-class SubcategoryAdmin(admin.ModelAdmin):
-    list_display = ["id", "user", "category", "name", "is_default"]
+class TransactionAdmin(admin.ModelAdmin):
+    list_display = [
+        "user",
+        "flow",
+        "category",
+        "subcategory",
+        "amount_original",
+        "date",
+    ]
 
-
-@admin.register(UserHiddenCategory)
-class AdminHiddenCategory(admin.ModelAdmin):
-    list_display = ["id", "user", "category", "subcategory"]
+admin.site.register(Transaction, TransactionAdmin)

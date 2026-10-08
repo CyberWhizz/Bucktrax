@@ -1,0 +1,100 @@
+.new-category-btn, .new-subcategory-btn, .edit-btn, .del-btn {
+    all: unset;
+    cursor: pointer;
+}
+
+.sidebar {
+    width: 20%;
+    background-color: aliceblue;
+}
+
+.category-list {
+    margin-top: 10px;
+}
+
+.category-container {
+    text-align: left;
+    padding: 10px 20px;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.item-form > input[type="submit"] {
+    margin-left: 5px;
+}
+
+.del-btn, .edit-btn {
+    cursor: pointer;
+    visibility: hidden;
+}
+
+.del-btn:hover, .edit-btn:hover {
+    color: red;
+}
+
+.title-container > span {
+    display: inline-flex;
+    gap: 5px;
+}
+
+.title-container > span {
+    color: var(--color-header);
+    font-weight: bold;
+    font-size: 20px;
+}
+
+.item-title, .title-container {
+    display: flex;
+    justify-content: space-between;
+}
+
+.item-title:hover .del-btn, .item-title:hover .edit-btn,
+.title-container:hover .del-btn, .title-container:hover .edit-btn {
+    visibility: visible;
+}
+
+.new-category-btn, .new-subcategory-btn {
+    color: var(--color-text-subtle);
+}
+
+.new-category-btn:hover, .new-subcategory-btn:hover {
+    text-decoration: underline;
+    background-color: initial;
+    box-shadow: initial;
+}
+
+.edit-btn:hover, .del-btn:hover {
+    background-color: initial;
+    box-shadow: initial;
+}
+
+.new-category-btn {
+    font-family: "Libre Baskerville";
+    font-size: 18px;
+}
+
+.category-container ul {
+    display: block;
+    text-align: left;
+}
+
+.category-container h2 {
+    font-size: 18px;
+}
+
+.new-category-form, .new-subcategory-form, .item-form {
+    display: none;
+}
+
+.new-category-form.visible, .new-subcategory-form.visible, .item-form.visible {
+    display: block;
+}
+
+.new-category-btn, .new-subcategory-btn {
+    display: block;
+}
+
+.new-category-btn.hidden, .new-subcategory-btn.hidden, 
+.item-title.hidden, .title-container.hidden {
+    display: none;
+}
