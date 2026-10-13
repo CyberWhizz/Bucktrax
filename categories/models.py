@@ -53,7 +53,8 @@ class Category(BaseCategory):
             user=user, name=self.name, type=self.type
         )
 
-        for subcategory in self.subcategories.all():
+        allowed_subcategory = Q(user=user) | Q(user__isnull=True)
+        for subcategory in self.subcategories.filter(allowed_subcategory):
             Subcategory(user=user, category=new_category, name=subcategory.name).save()
 
         return new_category

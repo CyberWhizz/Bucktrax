@@ -11,13 +11,15 @@ from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.generics import get_object_or_404
 
+from . import services
 from .models import Transaction
-from .forms import TransactionForm
+from .forms import AnalyticsForm, TransactionForm 
 from .serializers import TransactionSerializer
-from categories.models import Category, Subcategory
+from categories.models import Category
 from categories.forms import CategoryForm, SubcategoryForm
 
 
+@login_required
 def transactions(request):
     user_categories = Category.get_categories_for(request.user)
     user_expense_categories = user_categories.filter(type=Category.CategoryType.EXPENSE)
@@ -42,6 +44,7 @@ def transactions(request):
     )
 
 
+@login_required
 def history(request):
     user_txs = Transaction.objects.filter(user=request.user).order_by("-date")
     paginator = Paginator(user_txs, 20)
@@ -55,6 +58,7 @@ def history(request):
     )
 
 
+@login_required
 def export_transactions(request):
     response = HttpResponse(content_type="text/csv")
     response["Content-Disposition"] = 'attachment; filename="transactions.csv"'
@@ -70,8 +74,8 @@ def export_transactions(request):
             [
                 tx.date,
                 tx.flow,
-                tx.category,
-                tx.subcategory,
+                tx.category_name,
+                tx.subcategory_name,
                 tx.currency,
                 tx.amount_original,
                 tx.note,
@@ -130,3 +134,48 @@ def delete_transaction(request, id):
     tx = get_object_or_404(Transaction, id=id, user=request.user)
     tx.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@login_required
+def show_analytics(request):
+    DEFAULTS = {"interval": "month", "flow": "expense", "chart_type": "bar"}
+    data = request.GET or DEFAULTS
+    form = AnalyticsForm(data)
+    form.full_clean()
+
+    interval = form.cleaned_data.get("interval")
+    flow = form.cleaned_data.get("flow")
+    chart_type = form.cleaned_data.get("chart_type")
+
+    display_interval = AnalyticsForm.INTERVAL_CHOICES[interval]
+    titles_dict = {
+        "expense": f"{display_interval} Expenses",
+        "income": f"{display_interval} Incomes",
+        "both": f"{display_interval} Cash Flow"
+    }
+
+    series = services.calculate_totals(request.user, interval, flow)
+    dtick = "M1" if interval == "month" else None
+    fig_main = services.build_chart(series, chart_type, dtick, titles_dict[flow])
+
+    pie_data = services.calculate_pie_total(request.user, flow)
+    labels = [row["category_name"] for rows in pie_data for row in rows]
+    values = [row["total"] for rows in pie_data for row in rows]
+    fig_pie = services.build_pie_chart(labels, values, titles_dict[flow])
+
+    if interval == "month" and flow == "both":
+        projected_data = services.project_savings(series)
+        fig_projected = services.build_projected_chart(projected_data)
+    else:
+        fig_projected = services.build_placeholder_chart()
+
+    return render(
+        request, 
+        "transactions/analytics.html", 
+        context={
+            "fig_main": fig_main, 
+            "fig_pie": fig_pie, 
+            "fig_projected": fig_projected,
+            "form": form
+        }
+    )

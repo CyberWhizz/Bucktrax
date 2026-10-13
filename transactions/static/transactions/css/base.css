@@ -183,3 +183,27 @@ a {
     right: 0;
     margin: auto;
 }
+
+.chart {
+    margin: auto;
+    padding: 20px;
+    width: 80%;
+}
+
+.chart-form {
+    display: flex;
+    justify-content: space-between;
+    width: 80%;
+    padding: 20px;
+    margin: auto;
+}
+
+.chart-form > span {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.filters-btn {
+    padding: 10px;
+}

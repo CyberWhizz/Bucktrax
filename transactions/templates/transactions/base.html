@@ -9,5 +9,5 @@
 {% block navlinks %}
   <li><a href="{% url 'transactions:transactions' %}">Transactions</a></li>
   <li><a href="{% url 'transactions:history' %}">History</a></li>
-  <li><a href="#">Statistics</a></li>
+  <li><a href="{% url 'transactions:show_analytics' %}">Analytics</a></li>
 {% endblock %}

@@ -6,5 +6,5 @@ urlpatterns = [
     path("", include("accounts.urls")),
     path("", include("pages.urls")),
     path("dashboard/", include("categories.urls")),
-    path("dashboard/transactions/", include("transactions.urls")),
+    path("dashboard/", include("transactions.urls")),
 ]

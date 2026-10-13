@@ -131,5 +131,6 @@ AUTH_USER_MODEL = "accounts.User"
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.DjangoModelPermissionsOrAnonReadOnly"
-    ]
+    ],
+    "EXCEPTION_HANDLER": "bucktrax_project.exceptions.custom_exception_handler"
 }

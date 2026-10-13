@@ -32,16 +32,23 @@ class BaseTest(TestCase):
 
     def setUp(self):
         self.user_data = {
-            "email": "example@test.com",
-            "password": "test_test",
+            "user": {
+                "email": "example@test.com",
+                "password": "test_test",
+            },
+            "another_user": {
+                "email": "another@mail.com",
+                "password": "test9999"
+            }
         }
-        self.user = User.objects.create_user(**self.user_data)
+        self.user = User.objects.create_user(**self.user_data["user"])
+        self.another_user = User.objects.create_user(**self.user_data["another_user"])
 
 
 class CreateTransactionTests(BaseTest):
     def setUp(self):
         super().setUp()
-        self.client.login(**self.user_data)
+        self.client.login(**self.user_data["user"])
         self.url = reverse("transactions:create")
         self.content_type = "application/json"
         self.data = {
@@ -59,27 +66,31 @@ class CreateTransactionTests(BaseTest):
         tx = Transaction.objects.get(user=self.user)
         self.assertEqual(tx.amount_original, tx.amount_base)
 
-    # TODO
-    def test_different_currency(self):
-        pass
+    def test_without_subcategory_accepted(self):
+        self.data.pop("subcategory")
+        response = self.client.post(self.url, self.data, self.content_type)
+        self.assertEqual(response.status_code, 201)
+        tx = Transaction.objects.get(user=self.user)
+        self.assertEqual(tx.amount_original, tx.amount_base)
+
+    def test_without_category_rejected(self):
+        self.data.pop("category")
+        response = self.client.post(self.url, self.data, self.content_type)
+        self.assertEqual(response.status_code, 400)
+        tx = Transaction.objects.filter(user=self.user)
+        self.assertFalse(tx)
 
     def test_unauthorized_category_rejected(self):
-        another_user = User.objects.create(
-            email="another@mail.com", password="test9999"
-        )
         another_category = Category.objects.create(
-            user=another_user, name="travels", type="expense"
+            user=self.another_user, name="travels", type="expense"
         )
         self.data["category"] = another_category.id
         response = self.client.post(self.url, self.data, self.content_type)
         self.assertEqual(response.status_code, 404)
 
     def test_unauthorized_subcategory_rejected(self):
-        another_user = User.objects.create(
-            email="another@mail.com", password="test9999"
-        )
         another_subcategory = Subcategory.objects.create(
-            user=another_user, name="travels", category_id=1
+            user=self.another_user, name="travels", category_id=1
         )
         self.data["subcategory"] = another_subcategory.id
         response = self.client.post(self.url, self.data, self.content_type)
@@ -92,75 +103,75 @@ class CreateTransactionTests(BaseTest):
         tx = Transaction.objects.filter(amount_original__lte=0)
         self.assertFalse(tx)
 
+    # TODO
+    def test_different_currency(self):
+        pass
+
 
 class EditTransactionTests(BaseTest):
     def setUp(self):
         super().setUp()
-        self.client.login(**self.user_data)
+        self.client.login(**self.user_data["user"])
         self.content_type = "application/json"
         self.data = {
             "flow": "expense",
-            "category": 1,
-            "subcategory": 1,
+            "category_id": 1,
+            "subcategory_id": 1,
+            "category_name": "",
             "currency": "USD",
             "amount_original": 100,
+            "amount_base": 100,
             "note": "",
         }
 
     def test_default(self):
-        url_create = reverse("transactions:create")
-        self.client.post(url_create, self.data, self.content_type)
-
-        tx = Transaction.objects.get(user=self.user, amount_original=100)
-        self.data["amount_original"] = 250
+        tx = Transaction.objects.create(user=self.user, **self.data)
         url_update = reverse("transactions:edit", args=[tx.id])
-        response = self.client.patch(url_update, self.data, self.content_type)
+        data = {"note": "test"}
+        response = self.client.patch(url_update, data, self.content_type)
 
         upd_tx = Transaction.objects.get(id=tx.id)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(upd_tx.amount_original, 250)
-
-    def test_different_currency(self):
-        pass
+        self.assertEqual(upd_tx.note, "test")
 
     def test_unauthorized_rejected(self):
-        data = self.data.copy()
-        category = Category.objects.get(id=self.data["category"])
-        data["category"] = category
-        subcategory = Subcategory.objects.get(id=self.data["subcategory"])
-        data["subcategory"] = subcategory
-        data["amount_base"] = self.data["amount_original"]
+        another_tx = Transaction.objects.create(user=self.another_user, **self.data)
 
-        another_user = User.objects.create(
-            email="another@mail.com", password="test9999"
-        )
-        another_tx = Transaction.objects.create(user=another_user, **data)
-
+        # original logged in user tries to edit it
         url = reverse("transactions:edit", args=[another_tx.id])
         self.data["amount_original"] = 1
         response = self.client.patch(url, self.data, self.content_type)
         self.assertEqual(response.status_code, 404)
 
+    def test_different_currency(self):
+        pass
+
 
 class DeleteTransactionTests(BaseTest):
     def setUp(self):
         super().setUp()
-        self.client.login(**self.user_data)
+        self.client.login(**self.user_data["user"])
         self.data = {
             "flow": "expense",
-            "category": 1,
-            "subcategory": 1,
+            "category_id": 1,
+            "subcategory_id": 1,
+            "category_name": "",
             "currency": "USD",
             "amount_original": 100,
+            "amount_base": 100,
             "note": "",
         }
 
     def test_default(self):
-        data = self.data.copy()
-        data["category"] = Category.objects.get(id=self.data["category"])
-        data["subcategory"] = Subcategory.objects.get(id=self.data["subcategory"])
-        data["amount_base"] = data["amount_original"]
-        tx = Transaction.objects.create(user=self.user, **data)
+        tx = Transaction.objects.create(user=self.user, **self.data)
         url = reverse("transactions:delete", args=[tx.id])
         response = self.client.delete(url)
         self.assertEqual(response.status_code, 204)
+        self.assertFalse(Transaction.objects.filter(id=tx.id))
+
+    def test_unauthorized_rejected(self):
+        another_tx = Transaction.objects.create(user=self.another_user, **self.data)
+        url = reverse("transactions:delete", args=[another_tx.id])
+        response = self.client.delete(url, self.data)
+        self.assertEqual(response.status_code, 404)  
+    

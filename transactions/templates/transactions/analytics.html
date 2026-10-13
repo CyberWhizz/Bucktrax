@@ -1,0 +1,27 @@
+{% extends "transactions/base.html" %}
+{% load static %}
+
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+  <div class="main">
+    <form action="{% url 'transactions:show_analytics' %}" method="get" class="chart-form">
+      <span>
+        {% for field in form %}
+          <p>{{ field.as_field_group }}</p>
+        {% endfor %}
+      </span>
+      <span><input type="submit" value="Apply filters" class="filters-btn"></span>
+    </form>
+
+    <div class="chart">
+      {{ fig_main|safe }}
+    </div>
+    <div class="chart">
+      {{ fig_pie|safe }}
+    </div>
+    <div class="chart">
+      {{ fig_projected|safe }}
+    </div>
+  </div>
+{% endblock %}

@@ -94,7 +94,7 @@ function createItem(csrftoken, element) {
     body: JSON.stringify({
       'name': form.name.value,
       'category': categoryId,
-      'flow': categoryFlow
+      'type': categoryFlow
     })
   })
   .then(response => {
@@ -213,10 +213,12 @@ function editItem(csrftoken, event) {
   .then(data => {
     form.remove();
     const parent = header.parentElement;
+    let headerTitle = header;
     if (parent.matches('div')) {
-      parent.dataset.itemId = data['id']
+      parent.dataset.itemId = data['id'];
+      headerTitle = headerTitle.querySelector('.item-title');
     }
-    header.textContent = newTitle.charAt(0).toUpperCase() + newTitle.slice(1);
+    headerTitle.textContent = newTitle.charAt(0).toUpperCase() + newTitle.slice(1);
     header.classList.remove('hidden');
     addButtons(header, type);
   })
