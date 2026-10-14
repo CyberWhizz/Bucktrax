@@ -24,9 +24,9 @@ def transactions(request):
     user_categories = Category.get_categories_for(request.user)
     user_expense_categories = user_categories.filter(type=Category.CategoryType.EXPENSE)
     user_income_categories = user_categories.filter(type=Category.CategoryType.INCOME)
-    user_txs = Transaction.objects.filter(user=request.user).order_by("-date", "-id")[
-        :10
-    ]
+    user_txs = Transaction.objects.filter(
+        user=request.user
+    ).order_by("-date", "-id")[:10]
 
     return render(
         request,

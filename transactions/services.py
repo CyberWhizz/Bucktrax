@@ -1,10 +1,13 @@
-import plotly.graph_objects as go
+from decimal import Decimal
 from dateutil.relativedelta import relativedelta
+import requests
+import plotly.graph_objects as go
 
-
+from django.core.cache import cache
 from django.db.models.functions import TruncMonth, TruncWeek, TruncDay
 from django.db.models import Sum, Avg
 
+from .exceptions import CurrencyConversionError
 from .models import Transaction
 
 
@@ -154,3 +157,25 @@ def build_placeholder_chart():
     fig_html = _set_chart_config(fig)
 
     return fig_html
+
+
+def convert_to_base(currency, amount):
+    if rate := cache.get(currency):
+        print(rate)
+        amount_base = round((amount / Decimal(rate)), 2)
+        return amount_base
+
+    url = f"https://api.frankfurter.dev/v2/rates?base=usd&quotes={currency}"
+
+    try:
+        response = requests.get(url)
+        response.raise_for_status()
+        rate = response.json()[0]["rate"]
+    except requests.exceptions.RequestException as e:
+        raise CurrencyConversionError(f"Could not fetch the rate. {e}")
+    except KeyError as e:
+        raise CurrencyConversionError(f"Invalid key {e}")
+
+    cache.set(currency, rate, 86000)
+    amount_base = round((amount / Decimal(rate)), 2)
+    return amount_base

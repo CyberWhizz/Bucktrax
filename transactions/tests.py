@@ -103,10 +103,6 @@ class CreateTransactionTests(BaseTest):
         tx = Transaction.objects.filter(amount_original__lte=0)
         self.assertFalse(tx)
 
-    # TODO
-    def test_different_currency(self):
-        pass
-
 
 class EditTransactionTests(BaseTest):
     def setUp(self):
@@ -142,10 +138,7 @@ class EditTransactionTests(BaseTest):
         self.data["amount_original"] = 1
         response = self.client.patch(url, self.data, self.content_type)
         self.assertEqual(response.status_code, 404)
-
-    def test_different_currency(self):
-        pass
-
+        
 
 class DeleteTransactionTests(BaseTest):
     def setUp(self):
