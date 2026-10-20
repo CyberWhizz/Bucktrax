@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model, authenticate
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm
 
 
 class RegistrationForm(forms.ModelForm):
@@ -66,3 +67,17 @@ class LoginForm(forms.Form):
 
     email = forms.CharField(max_length=100, widget=forms.EmailInput)
     password = forms.CharField(max_length=100, widget=forms.PasswordInput)
+
+
+class NicknameChangeForm(forms.ModelForm):
+    class Meta:
+        model = get_user_model()
+        fields = ["display_name"]
+
+
+class CustomPasswordChangeForm(PasswordChangeForm):
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(user, *args, **kwargs)
+        self.fields["new_password1"].help_text = None
+        self.fields["new_password2"].help_text = None
+

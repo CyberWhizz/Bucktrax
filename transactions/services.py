@@ -115,6 +115,9 @@ def project_savings(series):
         total += incomes.get(date, 0) - expenses.get(date, 0)
         month_nets[date] = total
 
+    if not month_nets:
+        return {}
+
     # project 6 months into the future   
     month_avg = total // len(month_nets)
     last_date = max(month_nets)

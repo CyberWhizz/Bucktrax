@@ -1,8 +1,10 @@
-from django.test import TestCase
+from django.core import mail
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
 from .forms import RegistrationForm, LoginForm
 from .models import User
+from .views import _send_confirmation_email
 
 
 class UserRegistraionFormTest(TestCase):
@@ -155,3 +157,14 @@ class AccountsViewsTest(TestCase):
             {"email": self.existing_email, "password": self.existing_password},
         )
         self.assertEqual(response.status_code, 302)
+
+    def test_user_deletes_account(self):
+        self.client.login(email=self.existing_email, password=self.existing_password)
+        self.client.get(reverse("accounts:delete"))
+        self.assertFalse(User.objects.filter(email=self.existing_email))
+
+    def test_email_sent(self):
+        self.factory = RequestFactory()
+        request = self.factory.get(reverse("accounts:register"))
+        _send_confirmation_email(request, self.user)
+        self.assertEqual(len(mail.outbox), 1)

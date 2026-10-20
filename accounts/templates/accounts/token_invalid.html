@@ -1,0 +1,10 @@
+{% extends "global.html" %}
+{% load static %}
+
+{% block css %}
+  <link href="{% static 'accounts/css/base.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+  <p>The token is expired or invalid.</p>
+{% endblock %}

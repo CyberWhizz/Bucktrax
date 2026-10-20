@@ -18,6 +18,8 @@ from .serializers import TransactionSerializer
 from categories.models import Category
 from categories.forms import CategoryForm, SubcategoryForm
 
+from accounts.views import _send_confirmation_email
+
 
 @login_required
 def transactions(request):
@@ -27,6 +29,8 @@ def transactions(request):
     user_txs = Transaction.objects.filter(
         user=request.user
     ).order_by("-date", "-id")[:10]
+
+    _send_confirmation_email(request, request.user)
 
     return render(
         request,

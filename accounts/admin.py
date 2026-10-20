@@ -4,14 +4,14 @@ from .models import User
 
 
 class CustomUserAdmin(UserAdmin):
+    list_filter = ("is_staff", "is_superuser")
     fieldsets = (
-        ("Required", {"fields": ("email", "password")}),
+        ("Required", {"fields": ("email", "password", "is_email_confirmed")}),
         (("Personal info"), {"fields": ("display_name",)}),
         (
             ("Permissions"),
             {
                 "fields": (
-                    "is_active",
                     "is_staff",
                     "is_superuser",
                     "groups",

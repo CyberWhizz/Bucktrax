@@ -52,5 +52,10 @@ class User(AbstractUser):
 
     objects = UserManager()
 
+    def save(self, *args, **kwargs):
+        if not self.display_name:
+            self.display_name = self.email.split("@")[0]
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.email

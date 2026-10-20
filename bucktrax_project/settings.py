@@ -105,6 +105,7 @@ STATICFILES_DIRS = [
 
 AUTH_USER_MODEL = "accounts.User"
 
+
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.DjangoModelPermissionsOrAnonReadOnly"
@@ -119,3 +120,14 @@ CACHES = {
         "LOCATION": "unique-shrek",
     }
 }
+
+
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+    },
+}
+
+
+LOGIN_URL = "/login/"
+LOGOUT_REDIRECT_URL = "/"

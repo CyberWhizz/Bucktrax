@@ -2,6 +2,7 @@
     align-items: stretch;
     min-height: 100dvh;
     max-width: 400px;
+    gap: 50px;
 }
 
 .logo a {
@@ -38,4 +39,29 @@
     border-radius: 8px;
     border-style: none;
     cursor: not-allowed;
+}
+
+.change-nickname-form, .change-password-form {
+    display: block;
+}
+
+form > h2 {
+    margin-bottom: 5px;
+}
+
+form > ul {
+    display: block;
+}
+
+.settings-header {
+    border-bottom: 3px solid;
+}
+
+.del-acc-btn {
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.errorlist {
+    display: block;
 }

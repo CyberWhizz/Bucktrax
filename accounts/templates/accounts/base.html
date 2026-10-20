@@ -21,6 +21,11 @@
         <p>
           {{ field.label_tag }}
           {{ field }}
+          {% if field.label == "Password" %}
+            <p class="auth-option">
+              <a href="{% url 'accounts:reset_password' %}">I forgot my password</a>
+            </p>
+          {% endif %}
           {% if field.errors %}
             {% for error in field.errors %}
               <span class="errorlist">{{ error }}</span>
