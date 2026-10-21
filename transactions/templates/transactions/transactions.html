@@ -18,6 +18,7 @@
 
   <div class="main">
     <button id="add-tx-btn">+ New transaction</button>
+    <button id="sidebar-btn">Manage categories</button>
     <div class="modal">
       <form action="{% url 'transactions:create' %}" method="post" class="transaction-form">
         {% csrf_token %}

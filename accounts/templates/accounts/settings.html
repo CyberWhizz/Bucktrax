@@ -5,9 +5,14 @@
   <link href="{% static 'accounts/css/base.css' %}" rel="stylesheet">
 {% endblock %}
 
+{% block navlinks %}
+  <li><a href="{% url 'transactions:transactions' %}">Transactions</a></li>
+  <li><a href="{% url 'transactions:history' %}">History</a></li>
+  <li><a href="{% url 'transactions:show_analytics' %}">Analytics</a></li>
+{% endblock %}
+
 {% block content %}
   <h1 class="settings-header">Accounts Settings</h1>
-
   <form action="{% url 'accounts:change_nickname' %}" method="post" class="change-nickname-form">
     {% csrf_token %}
     <h2>Change Nickname</h2>
@@ -18,7 +23,6 @@
 
     <input type="submit" value="Save">
   </form>
-
 
   <form action="{% url 'accounts:change_password' %}" method="post" class="change-password-form">
     {% csrf_token %}

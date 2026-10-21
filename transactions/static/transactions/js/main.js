@@ -54,6 +54,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (closeBtn) {
       modal.classList.remove('visible');
     }
+
+    const sidebarBtn = event.target.closest('#sidebar-btn');
+    if (sidebarBtn) {
+      const sidebar = document.querySelector('.sidebar');
+
+      if (sidebarBtn.textContent == 'Manage categories') {
+        sidebar.style.display = 'block';
+        sidebarBtn.textContent = 'Hide categories'
+      }
+      else {
+        sidebar.style.display = 'none';
+        sidebarBtn.textContent = 'Manage categories'
+      }
+    }
   });
 
   document.addEventListener('submit', (event) => {

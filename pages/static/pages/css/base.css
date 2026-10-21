@@ -153,3 +153,23 @@
     font-size: 12px;
     margin-top: 15px;
 }
+
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        width: 100%;
+    }
+    .std-links, .auth-links {
+        flex-direction: column;
+    }
+    .std-links a, .auth-links a, .drop-toggle > span {
+        width: 100%;
+        text-align: center;
+        padding-left: 0;
+        padding-right: 0;
+    }
+    .reviews > ul {
+        flex-direction: column;
+    }
+
+}

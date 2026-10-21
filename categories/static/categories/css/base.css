@@ -4,6 +4,7 @@
 }
 
 .sidebar {
+    display: none;
     width: 20%;
     background-color: aliceblue;
 }
@@ -97,4 +98,10 @@
 .new-category-btn.hidden, .new-subcategory-btn.hidden, 
 .item-title.hidden, .title-container.hidden {
     display: none;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+    }
 }

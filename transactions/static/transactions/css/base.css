@@ -9,7 +9,7 @@ input, select {
     justify-content: left;
 }
 
-#add-tx-btn {
+#add-tx-btn, #sidebar-btn {
     margin-top: 20px;
     padding: 10px;
     border-radius: 10px;
@@ -206,4 +206,10 @@ a {
 
 .filters-btn {
     padding: 10px;
+}
+
+@media (max-width: 768px) {
+    .chart-form {
+        flex-direction: column;
+    }
 }
