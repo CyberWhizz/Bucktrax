@@ -34,9 +34,7 @@ class AnalyticsForm(forms.Form):
     interval = forms.ChoiceField(
         choices=INTERVAL_CHOICES, required=False, initial="month"
     )
-    flow = forms.ChoiceField(
-        choices=FLOW_CHOICES, required=False, initial="expense"
-    )
+    flow = forms.ChoiceField(choices=FLOW_CHOICES, required=False, initial="expense")
     chart_type = forms.ChoiceField(
         choices=CHART_TYPE_CHOICES, required=False, initial="bar"
     )
@@ -58,12 +56,12 @@ class AnalyticsForm(forms.Form):
         for key in valid_params:
             if key not in cleaned_data:
                 cleaned_data[key] = valid_params[key][0]
-                
+
         return cleaned_data
 
     def _get_valid_parameters(self):
         allowed_params = {}
         for name, field in self.fields.items():
             allowed_params[name] = [choice for choice, _ in field.choices]
-            
+
         return allowed_params

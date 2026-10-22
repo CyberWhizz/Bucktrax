@@ -5,7 +5,11 @@ from . import views
 app_name = "transactions"
 urlpatterns = [
     path("transactions/", views.transactions, name="transactions"),
-    path("transactions/<int:id>/", views.get_transaction_data, name="get_transaction_data"),
+    path(
+        "transactions/<int:id>/",
+        views.get_transaction_data,
+        name="get_transaction_data",
+    ),
     path("transactions/create/", views.create_transaction, name="create"),
     path("transactions/<int:id>/edit/", views.edit_transaction, name="edit"),
     path("transactions/<int:id>/delete/", views.delete_transaction, name="delete"),

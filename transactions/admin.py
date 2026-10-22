@@ -12,4 +12,5 @@ class TransactionAdmin(admin.ModelAdmin):
         "date",
     ]
 
+
 admin.site.register(Transaction, TransactionAdmin)

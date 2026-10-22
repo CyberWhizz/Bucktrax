@@ -1,0 +1,31 @@
+{% extends "pages/base.html" %}
+{% load static %}
+
+{% block title %}BuckTrax Contacts{% endblock %}
+
+{% block content %}
+  <h2>Contact Us</h2>
+  <p class="contact-slogan">
+    Our support is on high alert 24/7. We are always on duty. No days off, no holidays, no sleep.
+    Tell us about your problem and we will solve it right away.
+  </p>
+
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <form action="" method="post" class="contact-form">
+    {% csrf_token %}
+    {% for field in form %}
+      <span class="form-field">
+        <p>{{ field.label_tag }}</p>
+        {{ field }}
+      </span>
+    {% endfor %}
+    <input type="submit" value="Send" class="btn">
+  </form>
+{% endblock %}

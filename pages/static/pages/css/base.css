@@ -154,6 +154,33 @@
     margin-top: 15px;
 }
 
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-field > label {
+    text-align: left;
+}
+
+.form-field > input, .form-field > textarea {
+    width: 300px;
+}
+
+.contact-slogan {
+    max-width: 600px;
+}
+
+.messages li {
+    font-weight: 500;
+}
+
 @media (max-width: 768px) {
     .navbar {
         flex-direction: column;

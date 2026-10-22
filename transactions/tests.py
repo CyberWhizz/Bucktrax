@@ -36,10 +36,7 @@ class BaseTest(TestCase):
                 "email": "example@test.com",
                 "password": "test_test",
             },
-            "another_user": {
-                "email": "another@mail.com",
-                "password": "test9999"
-            }
+            "another_user": {"email": "another@mail.com", "password": "test9999"},
         }
         self.user = User.objects.create_user(**self.user_data["user"])
         self.another_user = User.objects.create_user(**self.user_data["another_user"])
@@ -138,7 +135,7 @@ class EditTransactionTests(BaseTest):
         self.data["amount_original"] = 1
         response = self.client.patch(url, self.data, self.content_type)
         self.assertEqual(response.status_code, 404)
-        
+
 
 class DeleteTransactionTests(BaseTest):
     def setUp(self):
@@ -166,5 +163,4 @@ class DeleteTransactionTests(BaseTest):
         another_tx = Transaction.objects.create(user=self.another_user, **self.data)
         url = reverse("transactions:delete", args=[another_tx.id])
         response = self.client.delete(url, self.data)
-        self.assertEqual(response.status_code, 404)  
-    
+        self.assertEqual(response.status_code, 404)

@@ -80,4 +80,3 @@ class CustomPasswordChangeForm(PasswordChangeForm):
         super().__init__(user, *args, **kwargs)
         self.fields["new_password1"].help_text = None
         self.fields["new_password2"].help_text = None
-

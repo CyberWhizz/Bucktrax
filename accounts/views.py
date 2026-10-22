@@ -6,7 +6,11 @@ from django.shortcuts import redirect, render
 from django.contrib.sites.shortcuts import get_current_site
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
-from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm, SetPasswordForm
+from django.contrib.auth.forms import (
+    PasswordChangeForm,
+    PasswordResetForm,
+    SetPasswordForm,
+)
 
 from . import forms
 from .models import User
@@ -62,14 +66,14 @@ def _send_confirmation_email(request, user):
 @login_required
 def settings(request):
     return render(
-        request, 
+        request,
         "accounts/settings.html",
         context={
             "nickname_form": forms.NicknameChangeForm(
                 initial={"display_name": request.user.display_name}
             ),
-            "password_form": forms.CustomPasswordChangeForm(request.user)
-        }
+            "password_form": forms.CustomPasswordChangeForm(request.user),
+        },
     )
 
 
@@ -112,12 +116,14 @@ def reset_password(request):
             form.save(
                 request=request,
                 email_template_name=template,
-                from_email="noreply@bucktrax.com"
+                from_email="noreply@bucktrax.com",
             )
 
         return redirect("accounts:reset_password_sent")
 
-    return render(request, "accounts/password_reset.html", context={"form": PasswordResetForm()})
+    return render(
+        request, "accounts/password_reset.html", context={"form": PasswordResetForm()}
+    )
 
 
 def reset_password_sent(request):
@@ -135,7 +141,7 @@ def _get_user_from_uidb64(uidb64, token):
 
 
 def confirm_email(request, uidb64, token):
-    # solution borrowed and adapted from 
+    # solution borrowed and adapted from
     # https://pythonguides.com/django-user-registration-with-email-confirmation/
     user = _get_user_from_uidb64(uidb64, token)
 
@@ -156,7 +162,7 @@ def reset_password_confirm(request, uidb64, token):
 
     context = {"form": SetPasswordForm(user)}
 
-    if request.method == "POST": 
+    if request.method == "POST":
         form = SetPasswordForm(user, request.POST)
         if form.is_valid():
             form.save()

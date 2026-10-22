@@ -18,8 +18,8 @@
         <ul class="std-links">
           {% block navlinks %}
             <li><a href="{% url 'pages:home' %}">Home</a></li>
-            <li><a href="#">Contacts</a></li>
-            <li><a href="#">About</a></li>
+            <li><a href="{% url 'pages:contacts' %}">Contacts</a></li>
+            <li><a href="{% url 'pages:about' %}">About</a></li>
           {% endblock %}
         </ul>
         <ul class="auth-links">

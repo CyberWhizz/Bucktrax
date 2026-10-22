@@ -13,7 +13,7 @@ from rest_framework.generics import get_object_or_404
 
 from . import services
 from .models import Transaction
-from .forms import AnalyticsForm, TransactionForm 
+from .forms import AnalyticsForm, TransactionForm
 from .serializers import TransactionSerializer
 from categories.models import Category
 from categories.forms import CategoryForm, SubcategoryForm
@@ -29,8 +29,6 @@ def transactions(request):
     user_txs = Transaction.objects.filter(
         user=request.user
     ).order_by("-date", "-id")[:10]
-
-    _send_confirmation_email(request, request.user)
 
     return render(
         request,
@@ -155,7 +153,7 @@ def show_analytics(request):
     titles_dict = {
         "expense": f"{display_interval} Expenses",
         "income": f"{display_interval} Incomes",
-        "both": f"{display_interval} Cash Flow"
+        "both": f"{display_interval} Cash Flow",
     }
 
     series = services.calculate_totals(request.user, interval, flow)
@@ -174,12 +172,12 @@ def show_analytics(request):
         fig_projected = services.build_placeholder_chart()
 
     return render(
-        request, 
-        "transactions/analytics.html", 
+        request,
+        "transactions/analytics.html",
         context={
-            "fig_main": fig_main, 
-            "fig_pie": fig_pie, 
+            "fig_main": fig_main,
+            "fig_pie": fig_pie,
             "fig_projected": fig_projected,
-            "form": form
-        }
+            "form": form,
+        },
     )

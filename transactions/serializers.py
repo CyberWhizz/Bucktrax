@@ -78,5 +78,5 @@ class TransactionSerializer(serializers.ModelSerializer):
             instance.currency, instance.amount_original
         )
         instance.save()
-        
+
         return instance

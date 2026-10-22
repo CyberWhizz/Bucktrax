@@ -12,7 +12,7 @@ from .models import Transaction
 
 
 def calculate_totals(user, interval, flow):
-    flows = ["expense", "income"] if flow == "both"  else [flow]
+    flows = ["expense", "income"] if flow == "both" else [flow]
     series = []
     for f in flows:
         x, y = calculate_total(user, interval, f)
@@ -22,11 +22,7 @@ def calculate_totals(user, interval, flow):
 
 
 def calculate_total(user, interval, flow):
-    interval_funcs = {
-        "day": TruncDay,
-        "week": TruncWeek,
-        "month": TruncMonth
-    }
+    interval_funcs = {"day": TruncDay, "week": TruncWeek, "month": TruncMonth}
     TruncInterval = interval_funcs.get(interval, TruncMonth)
 
     data = list(
@@ -43,14 +39,8 @@ def calculate_total(user, interval, flow):
 
 
 def build_chart(series, chart_type, dtick=None, title=None):
-    COLORS = {
-        "expense": "crimson",
-        "income": "forestgreen"    
-    }
-    CHART_TYPES = {
-        "line": go.Scatter,
-        "bar": go.Bar
-    }
+    COLORS = {"expense": "crimson", "income": "forestgreen"}
+    CHART_TYPES = {"line": go.Scatter, "bar": go.Bar}
 
     chart_type = CHART_TYPES.get(chart_type, go.Bar)
 
@@ -66,11 +56,11 @@ def build_chart(series, chart_type, dtick=None, title=None):
         y = data["y"]
         fig.add_trace(
             chart_type(
-                x=x, 
-                y=y, 
-                hovertemplate=htemp, 
+                x=x,
+                y=y,
+                hovertemplate=htemp,
                 marker_color=COLORS[flow],
-                name=flow.title()
+                name=flow.title(),
             )
         )
 
@@ -82,7 +72,7 @@ def build_chart(series, chart_type, dtick=None, title=None):
 
 
 def calculate_pie_total(user, flow):
-    flows = ["expense", "income"] if flow == "both"  else [flow]
+    flows = ["expense", "income"] if flow == "both" else [flow]
     data = []
     for f in flows:
         data.append(
@@ -118,7 +108,7 @@ def project_savings(series):
     if not month_nets:
         return {}
 
-    # project 6 months into the future   
+    # project 6 months into the future
     month_avg = total // len(month_nets)
     last_date = max(month_nets)
     last_total = month_nets[last_date]
@@ -140,23 +130,28 @@ def build_projected_chart(data):
 
     return fig_html
 
+
 def _set_chart_config(fig):
     fig_html = fig.to_html(
-        config={"modeBarButtonsToRemove": [
-            "lasso2d", 
-            "pan", 
-            "select", 
-            "zoom",
-            "sendChartToCloud"]
-        }, 
-        full_html=False
+        config={
+            "modeBarButtonsToRemove": [
+                "lasso2d",
+                "pan",
+                "select",
+                "zoom",
+                "sendChartToCloud",
+            ]
+        },
+        full_html=False,
     )
     return fig_html
 
 
 def build_placeholder_chart():
     fig = go.Figure()
-    fig.update_layout(title_text="*Projected Savings only available for interval Monthly and flow Both")
+    fig.update_layout(
+        title_text="*Projected Savings only available for interval Monthly and flow Both"
+    )
     fig_html = _set_chart_config(fig)
 
     return fig_html
