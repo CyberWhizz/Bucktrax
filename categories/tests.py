@@ -25,6 +25,8 @@ class BaseTest(TestCase):
             ],
             "health": [],
         }
+        Category.objects.all().delete()
+
         for cat_name, sub_names in cls.table_data.items():
             category = Category.objects.create(name=cat_name, is_default=True)
             for sub_name in sub_names:
@@ -396,7 +398,8 @@ class EditCategoryViewTests(BaseTest):
         self.assertEqual(response.status_code, 404)
 
     def test_invalid_name(self):
-        url = reverse("categories:edit_category", args=[1])
+        id = Category.objects.order_by("id").first().id
+        url = reverse("categories:edit_category", args=[id])
         data = {"name": "hacked" * 100}
         response = self.client.patch(url, data, self.content_type)
         self.assertEqual(response.status_code, 400)
@@ -413,7 +416,7 @@ class EditCategoryViewTests(BaseTest):
         data = {"name": "house"}
         self.client.patch(url, data, self.content_type)
         response = self.client.patch(url, data, self.content_type)
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.status_code, 404)
 
     def test_custom_twice_allowed(self):
         category = Category.objects.create(user=self.user, name="travel")
@@ -488,7 +491,8 @@ class EditSubcategoryViewTests(BaseTest):
         self.assertEqual(subcategory.id, renamed_subcategory.id)
 
     def test_default_twice_rejected(self):
-        url = reverse("categories:edit_subcategory", args=[1])
+        id = Subcategory.objects.first().id
+        url = reverse("categories:edit_subcategory", args=[id])
         data = {"name": "other"}
         self.client.patch(url, data, self.content_type)
         response = self.client.patch(url, data, self.content_type)
@@ -507,7 +511,8 @@ class EditSubcategoryViewTests(BaseTest):
             email="another@user.com", password="test1234"
         )
         another_data = {"user": another_user, "name": "other"}
-        another_category = Subcategory.objects.create(**another_data, category_id=1)
+        id = Category.objects.first().id
+        another_category = Subcategory.objects.create(**another_data, category_id=id)
 
         url = reverse("categories:edit_subcategory", args=[another_category.id])
         data = {"name": "other"}
@@ -698,7 +703,7 @@ class GetChoicesTests(BaseTest):
         self.assertEqual(response.status_code, 400)
 
     def test_subcategory(self):
-        id = 1
+        id = Category.objects.order_by("id").first().id
         self.url = reverse("categories:get_subcategory_choices", args=[id])
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)

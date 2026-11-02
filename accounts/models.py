@@ -37,7 +37,7 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractUser):
-    # remove fields from accounts_user table
+    # remove fields
     username = None
     first_name = None
     last_name = None
@@ -48,6 +48,7 @@ class User(AbstractUser):
 
     # use email for authentication instead of username
     USERNAME_FIELD = "email"
+    # default is "email", keep [] since username field is already required
     REQUIRED_FIELDS = []
 
     objects = UserManager()

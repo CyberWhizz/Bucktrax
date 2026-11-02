@@ -1,14 +1,15 @@
 import csv
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.management import call_command
 from django.core.paginator import Paginator
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.exceptions import NotFound
 from rest_framework.generics import get_object_or_404
 
 from . import services
@@ -17,8 +18,6 @@ from .forms import AnalyticsForm, TransactionForm
 from .serializers import TransactionSerializer
 from categories.models import Category
 from categories.forms import CategoryForm, SubcategoryForm
-
-from accounts.views import _send_confirmation_email
 
 
 @login_required
@@ -87,57 +86,6 @@ def export_transactions(request):
     return response
 
 
-@api_view(["GET"])
-@permission_classes([IsAuthenticated])
-def get_transaction_data(request, id):
-    tx = get_object_or_404(Transaction, id=id, user=request.user)
-    tx_data = {
-        "date": tx.date,
-        "flow": tx.flow,
-        "category": tx.category.id if tx.category else None,
-        "category_name": tx.category_name,
-        "subcategory": tx.subcategory.id if tx.subcategory else None,
-        "subcategory_name": tx.subcategory_name,
-        "currency": tx.currency,
-        "amount": tx.amount_original,
-        "note": tx.note if tx.note else None,
-    }
-    return Response(tx_data, status=status.HTTP_200_OK)
-
-
-@api_view(["POST"])
-@permission_classes([IsAuthenticated])
-def create_transaction(request):
-    serializer = TransactionSerializer(
-        data=request.data, context={"user": request.user}
-    )
-    if serializer.is_valid():
-        serializer.save(user=request.user)
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-@api_view(["PATCH"])
-@permission_classes([IsAuthenticated])
-def edit_transaction(request, id):
-    tx = get_object_or_404(Transaction, id=id, user=request.user)
-    serializer = TransactionSerializer(
-        instance=tx, data=request.data, partial=True, context={"user": request.user}
-    )
-    if serializer.is_valid():
-        serializer.save()
-        return Response(serializer.data, status=status.HTTP_200_OK)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-@api_view(["DELETE"])
-@permission_classes([IsAuthenticated])
-def delete_transaction(request, id):
-    tx = get_object_or_404(Transaction, id=id, user=request.user)
-    tx.delete()
-    return Response(status=status.HTTP_204_NO_CONTENT)
-
-
 @login_required
 def show_analytics(request):
     DEFAULTS = {"interval": "month", "flow": "expense", "chart_type": "bar"}
@@ -181,3 +129,70 @@ def show_analytics(request):
             "form": form,
         },
     )
+
+
+@login_required
+def populate_transactions(request):
+    if Transaction.objects.filter(user=request.user):
+        return redirect("transactions:transactions")
+
+    try:
+        call_command("populate_transactions", request.user.email)
+    except KeyError:
+        messages.error(
+            request, 
+            "Generation failed. Some default categories/subcategories missing."
+        )
+
+    return redirect("transactions:transactions")
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def create_transaction(request):
+    serializer = TransactionSerializer(
+        data=request.data, context={"user": request.user}
+    )
+    if serializer.is_valid():
+        serializer.save(user=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(["PATCH"])
+@permission_classes([IsAuthenticated])
+def edit_transaction(request, id):
+    tx = get_object_or_404(Transaction, id=id, user=request.user)
+    serializer = TransactionSerializer(
+        instance=tx, data=request.data, partial=True, context={"user": request.user}
+    )
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(["DELETE"])
+@permission_classes([IsAuthenticated])
+def delete_transaction(request, id):
+    tx = get_object_or_404(Transaction, id=id, user=request.user)
+    tx.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def get_transaction_data(request, id):
+    tx = get_object_or_404(Transaction, id=id, user=request.user)
+    tx_data = {
+        "date": tx.date,
+        "flow": tx.flow,
+        "category": tx.category.id if tx.category else None,
+        "category_name": tx.category_name,
+        "subcategory": tx.subcategory.id if tx.subcategory else None,
+        "subcategory_name": tx.subcategory_name,
+        "currency": tx.currency,
+        "amount": tx.amount_original,
+        "note": tx.note if tx.note else None,
+    }
+    return Response(tx_data, status=status.HTTP_200_OK)

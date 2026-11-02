@@ -142,6 +142,7 @@ tr:hover {
 
 a {
     color: var(--color-text-subtle);
+    padding-bottom: 20px
 }
 
 #dwnld-btn {
@@ -184,6 +185,10 @@ a {
     margin: auto;
 }
 
+.transactions-list .errorlist {
+    text-align: center;
+}
+
 .chart {
     margin: auto;
     padding: 20px;
@@ -206,6 +211,11 @@ a {
 
 .filters-btn {
     padding: 10px;
+}
+
+.seed-txs-btn {
+    padding: 10px;
+    border-radius: 10px;
 }
 
 @media (max-width: 768px) {

@@ -7,10 +7,14 @@ urlpatterns = [
     path("register/", views.register, name="register"),
     path("login/", views.login, name="login"),
     path("logout/", views.logout, name="logout"),
-    path("delete/", views.delete, name="delete"),
+
+    # settings 
     path("settings/", views.settings, name="settings"),
     path("settings/change_nickname/", views.change_nickname, name="change_nickname"),
     path("settings/change_password/", views.change_password, name="change_password"),
+    path("delete/", views.delete, name="delete"),
+
+    # email verification and password reset
     path("confirm/<uidb64>/<token>/", views.confirm_email, name="confirm_email"),
     path("password/forgot/", views.reset_password, name="reset_password"),
     path("password/reset/sent/", views.reset_password_sent, name="reset_password_sent"),

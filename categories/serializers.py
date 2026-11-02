@@ -1,6 +1,5 @@
 from django.db.models import Q, OuterRef, Exists
 from rest_framework import serializers
-from rest_framework.exceptions import NotFound
 
 from .models import Category, Subcategory, UserHiddenCategory
 
@@ -26,6 +25,8 @@ class CategorySerializer(serializers.ModelSerializer):
         )
         qs = Category.objects.filter(
             Q(user=user) | Q(user__isnull=True), name=name, type=type
+        # only defaults can be hidden so if it exist then remove it 
+        # from results to allow saving a new category with the same name
         ).filter(~Exists(hidden_category_subquery))
 
         if self.instance:

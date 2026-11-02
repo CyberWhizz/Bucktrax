@@ -2,7 +2,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import NotFound
 
 from .exceptions import CurrencyConversionError
-from .models import Subcategory, Transaction
+from .models import Transaction
 from .services import convert_to_base
 
 
@@ -59,7 +59,6 @@ class TransactionSerializer(serializers.ModelSerializer):
         try:
             return convert_to_base(currency, amount)
         except CurrencyConversionError as e:
-            print(str(e))
             raise serializers.ValidationError("detail", str(e))
 
     def create(self, validated_data):
@@ -77,6 +76,6 @@ class TransactionSerializer(serializers.ModelSerializer):
         instance.amount_base = self.calculate_base_amount(
             instance.currency, instance.amount_original
         )
-        instance.save()
 
+        instance.save()
         return instance

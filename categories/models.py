@@ -137,8 +137,8 @@ class UserHiddenCategory(models.Model):
             ),
             models.CheckConstraint(
                 condition=(
-                    Q(category__isnull=True, subcategory__isnull=False)
-                    | Q(category__isnull=False, subcategory__isnull=True)
+                    Q(category__isnull=True, subcategory__isnull=False) | 
+                    Q(category__isnull=False, subcategory__isnull=True)
                 ),
                 name="one_null_per_row",
             ),

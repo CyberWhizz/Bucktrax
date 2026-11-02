@@ -160,7 +160,7 @@ class AccountsViewsTest(TestCase):
 
     def test_user_deletes_account(self):
         self.client.login(email=self.existing_email, password=self.existing_password)
-        self.client.get(reverse("accounts:delete"))
+        self.client.post(reverse("accounts:delete"))
         self.assertFalse(User.objects.filter(email=self.existing_email))
 
     def test_email_sent(self):

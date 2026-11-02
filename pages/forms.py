@@ -1,10 +1,10 @@
 from django import forms
 
-from .models import Inquery
+from .models import Inquiry
 
 
 class InqueryForm(forms.ModelForm):
     class Meta:
-        model = Inquery
+        model = Inquiry
         fields = ["email", "message"]
         widgets = {"message": forms.Textarea()}

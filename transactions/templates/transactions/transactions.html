@@ -54,7 +54,22 @@
           <button type="button" class="tx-del-btn">🗑</button>
         </div>
       {% endfor %}
-      <a href="{% url 'transactions:history' %}">Go to History to load more</a>
+
+      {% if transactions %}
+        <a href="{% url 'transactions:history' %}">Go to History to load more</a>
+      {% else %}
+        <p>No recent transactions</p>
+        <a href="{% url 'transactions:populate_transactions' %}" class="seed-txs-btn">Generate transactions</a>
+      {% endif %}
+
+      {% if messages %}
+        <div class="errorlist">
+          {% for message in messages %}
+            {{ message }}
+          {% endfor %}
+        </div>
+      {% endif %}
+      
     </div>
   </div>
 

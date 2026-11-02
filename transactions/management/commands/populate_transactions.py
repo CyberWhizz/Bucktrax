@@ -15,7 +15,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        email = options["user_email"].split("=")[1]
+        email = options["user_email"]
         user = User.objects.get(email=email)
 
         if options["delete"]:

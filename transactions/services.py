@@ -5,7 +5,7 @@ import plotly.graph_objects as go
 
 from django.core.cache import cache
 from django.db.models.functions import TruncMonth, TruncWeek, TruncDay
-from django.db.models import Sum, Avg
+from django.db.models import Sum
 
 from .exceptions import CurrencyConversionError
 from .models import Transaction
@@ -131,22 +131,6 @@ def build_projected_chart(data):
     return fig_html
 
 
-def _set_chart_config(fig):
-    fig_html = fig.to_html(
-        config={
-            "modeBarButtonsToRemove": [
-                "lasso2d",
-                "pan",
-                "select",
-                "zoom",
-                "sendChartToCloud",
-            ]
-        },
-        full_html=False,
-    )
-    return fig_html
-
-
 def build_placeholder_chart():
     fig = go.Figure()
     fig.update_layout(
@@ -159,7 +143,6 @@ def build_placeholder_chart():
 
 def convert_to_base(currency, amount):
     if rate := cache.get(currency):
-        print(rate)
         amount_base = round((amount / Decimal(rate)), 2)
         return amount_base
 
@@ -177,3 +160,19 @@ def convert_to_base(currency, amount):
     cache.set(currency, rate, 86000)
     amount_base = round((amount / Decimal(rate)), 2)
     return amount_base
+
+
+def _set_chart_config(fig):
+    fig_html = fig.to_html(
+        config={
+            "modeBarButtonsToRemove": [
+                "lasso2d",
+                "pan",
+                "select",
+                "zoom",
+                "sendChartToCloud",
+            ]
+        },
+        full_html=False,
+    )
+    return fig_html

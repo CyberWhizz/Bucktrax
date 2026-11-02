@@ -20,6 +20,7 @@ class TransactionForm(forms.ModelForm):
         labels = {"amount_original": "Amount"}
 
     def __init__(self, *args, **kwargs):
+        # prepopulate the form with user's expense categories
         expense_categories = kwargs.pop("expense_categories")
         super().__init__(*args, **kwargs)
         self.fields["category"].queryset = expense_categories

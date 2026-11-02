@@ -42,5 +42,9 @@
     {% endfor %}
   {% endif %}
 
-  <a href="{% url 'accounts:delete' %}" class="del-acc-btn">Delete Account</a>
+  <form method="post" action="{% url 'accounts:delete' %}"
+        onsubmit="return confirm('Are you sure? This action cannot be undone.')">
+    {% csrf_token %}
+    <button type="submit" class="del-acc-btn">Delete Account</button>
+  </form>
 {% endblock %}

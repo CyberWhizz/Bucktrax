@@ -16,6 +16,7 @@ urlpatterns = [
         views.delete_subcategory,
         name="delete_subcategory",
     ),
+    
     path(
         "categories/by_flow/<str:type>/",
         views.get_category_choices,

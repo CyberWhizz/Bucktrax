@@ -19,7 +19,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (event.target.className == 'del-btn') {
-        deleteItem(csrftoken, event);
+        if (confirm('Are you sure? This action cannot be undone.')) {
+          deleteItem(csrftoken, event);
+        }
       }
 
       if (event.target.className == 'edit-btn') {

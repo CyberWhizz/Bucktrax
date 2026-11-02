@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model, authenticate
 from django.contrib.auth.password_validation import validate_password
-from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm
+from django.contrib.auth.forms import PasswordChangeForm
 
 
 class RegistrationForm(forms.ModelForm):
@@ -20,7 +20,7 @@ class RegistrationForm(forms.ModelForm):
         }
 
     def clean(self):
-        # call parent class to check field constraints (unique, max_length, etc)
+        # call parent class to check db validate_unique() and validate_constraints() 
         cleaned_data = super().clean()
         password = cleaned_data.get("password")
         confirm_password = cleaned_data.get("confirm_password")
