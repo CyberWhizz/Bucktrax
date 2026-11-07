@@ -12,6 +12,7 @@ urlpatterns = [
     path("settings/", views.settings, name="settings"),
     path("settings/change_nickname/", views.change_nickname, name="change_nickname"),
     path("settings/change_password/", views.change_password, name="change_password"),
+    path("settings/change_currency/", views.change_currency, name="change_currency"),
     path("delete/", views.delete, name="delete"),
 
     # email verification and password reset

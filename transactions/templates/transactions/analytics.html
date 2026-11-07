@@ -13,6 +13,20 @@
       </span>
       <span><input type="submit" value="Apply filters" class="filters-btn"></span>
     </form>
+    
+    <p>
+      Amounts are currently displayed in <strong>{{ user.currency }}</strong>. 
+      You can change your display currency in your <a href="{% url 'accounts:settings' %}">Settings</a>.
+    </p>
+
+    {% if user.currency != "USD" %}
+      <p>
+        <em>
+          Note: Transactions are aggregated using USD. 
+          Chart totals are converted to your display currency using today's exchange rates.
+        </em>
+      </p>
+    {% endif %}
 
     <div class="chart">
       {{ fig_main|safe }}

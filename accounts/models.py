@@ -2,6 +2,8 @@ from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 
+from bucktrax_project.currencies import Currency
+
 
 class UserManager(BaseUserManager):
     use_in_migrations = True
@@ -45,6 +47,7 @@ class User(AbstractUser):
     email = models.EmailField(unique=True)
     is_email_confirmed = models.BooleanField(default=False)
     display_name = models.CharField(max_length=50, blank=True, null=True)
+    currency = models.CharField(max_length=3, choices=Currency, default=Currency.USD)
 
     # use email for authentication instead of username
     USERNAME_FIELD = "email"

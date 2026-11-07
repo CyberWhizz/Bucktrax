@@ -123,12 +123,24 @@ CACHES = {
     }
 }
 
-
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
+if DEBUG:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        },
+    }
+else:
+    MAILERS = {
+        "default": {
+            "BACKEND": config("EMAIL_BACKEND"),
+            "OPTIONS": {
+                "host": config("EMAIL_HOST"),
+                "use_tls": True,
+                "username": config("EMAIL_HOST_USER"),
+                "password": config("EMAIL_HOST_PASSWORD"),
+            },
+        },
+    }
 
 
 LOGIN_URL = "/login/"

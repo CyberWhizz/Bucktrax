@@ -5,19 +5,11 @@ from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.utils import timezone
 
+from bucktrax_project.currencies import Currency
 from categories.models import Category, Subcategory
 
 
 class Transaction(models.Model):
-    class Currency(models.TextChoices):
-        USD = "USD", "USD"
-        EUR = "EUR", "EUR"
-        JPY = "JPY", "JPY"
-        GBP = "GBP", "GBP"
-        CNY = "CNY", "CNY"
-        CHF = "CHF", "CHF"
-        RUB = "RUB", "RUB"
-
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     flow = models.CharField(
         max_length=10,

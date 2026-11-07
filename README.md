@@ -14,7 +14,7 @@ The transactions app lets users add transactions based on the transaction flow (
 
 ## 🛠️ Installation
 
-Python 3.12-3.14 is required to run the project.
+Python 3.12-3.15 is required to run the project.
 
 To run the project locally:
 
@@ -132,3 +132,4 @@ Here is a breakdown of the key files and directories created for BuckTrax, organ
 - **Email Console Backend:** To make local testing easier, Django’s `console.EmailBackend` is used. Email verification and password reset links are printed directly to the terminal. Email verification is also optional, so any email valid can be used for testing.
 - **API Caching:** To minimize external API hits, exchange rates fetched from the Frankfurter API are cached in Django's local memory cache for 24 hours. This also means that the rates will be slightly outdated but for the personal finance tracker this level precision is sufficient.
 - **Demo Data Generation:** The "Generate transactions" button on the dashboard is only available if the user has no transactions, preventing accidental duplication of demo data. Transaction can also be generated with `python manage.py populate_transactions`. *Note: This feature relies on the default categories being present. If you have deleted some defaults or changed their names before generating demo data, the generation will fail. you can regenerate categories with `python manage.py populate_categories`.*
+- **Multi-Currency Handling:** Transactions store both the original amount and a converted USD base amount. The History page displays the original currency for user convenience. However, in the Analytics dashboard, the historical USD totals are dynamically converted into the user's display currency using *today's* exchange rate for a localized view.

@@ -36,6 +36,18 @@
     <input type="submit" value="Save">  
   </form>
 
+  <form action="{% url 'accounts:change_currency' %}" method="post" class="change-currency-form">
+    {% csrf_token %}
+    <h2>Change Currency</h2>
+
+    {% for field in currency_form %}
+      <p>{{ field.label_tag }}{{ field }}</p>
+      {{ field.errors }}
+    {% endfor %}
+
+    <input type="submit" value="Save">  
+  </form>
+
   {% if messages %}
     {% for message in messages %}
       {{ message }}

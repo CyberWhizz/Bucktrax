@@ -75,6 +75,12 @@ class NicknameChangeForm(forms.ModelForm):
         fields = ["display_name"]
 
 
+class ChangeCurrencyForm(forms.ModelForm):
+    class Meta:
+        model = get_user_model()
+        fields = ["currency"]
+
+
 class CustomPasswordChangeForm(PasswordChangeForm):
     def __init__(self, user, *args, **kwargs):
         super().__init__(user, *args, **kwargs)

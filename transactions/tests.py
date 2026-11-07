@@ -1,5 +1,3 @@
-import json
-
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -25,6 +23,8 @@ class BaseTest(TestCase):
             ],
             "health": [],
         }
+        Category.objects.all().delete()
+
         for cat_name, sub_names in cls.table_data.items():
             category = Category.objects.create(name=cat_name, is_default=True)
             for sub_name in sub_names:
@@ -48,10 +48,11 @@ class CreateTransactionTests(BaseTest):
         self.client.login(**self.user_data["user"])
         self.url = reverse("transactions:create")
         self.content_type = "application/json"
+        self.category = Category.objects.first()
         self.data = {
             "flow": "expense",
-            "category": 1,
-            "subcategory": 1,
+            "category": self.category.id,
+            "subcategory": self.category.subcategories.first().id,
             "currency": "USD",
             "amount_original": 100,
             "note": "",
@@ -87,7 +88,7 @@ class CreateTransactionTests(BaseTest):
 
     def test_unauthorized_subcategory_rejected(self):
         another_subcategory = Subcategory.objects.create(
-            user=self.another_user, name="travels", category_id=1
+            user=self.another_user, name="travels", category_id=self.category.id
         )
         self.data["subcategory"] = another_subcategory.id
         response = self.client.post(self.url, self.data, self.content_type)
@@ -106,10 +107,11 @@ class EditTransactionTests(BaseTest):
         super().setUp()
         self.client.login(**self.user_data["user"])
         self.content_type = "application/json"
+        category = Category.objects.first()
         self.data = {
             "flow": "expense",
-            "category_id": 1,
-            "subcategory_id": 1,
+            "category_id": category.id,
+            "subcategory_id": category.subcategories.first().id,
             "category_name": "",
             "currency": "USD",
             "amount_original": 100,
@@ -141,10 +143,12 @@ class DeleteTransactionTests(BaseTest):
     def setUp(self):
         super().setUp()
         self.client.login(**self.user_data["user"])
+        category = Category.objects.first()
+
         self.data = {
             "flow": "expense",
-            "category_id": 1,
-            "subcategory_id": 1,
+            "category_id": category.id,
+            "subcategory_id": category.subcategories.first().id,
             "category_name": "",
             "currency": "USD",
             "amount_original": 100,

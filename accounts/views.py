@@ -55,6 +55,9 @@ def settings(request):
                 initial={"display_name": request.user.display_name}
             ),
             "password_form": forms.CustomPasswordChangeForm(request.user),
+            "currency_form": forms.ChangeCurrencyForm(
+                initial={"currency": request.user.currency}
+            )
         },
     )
 
@@ -70,6 +73,19 @@ def change_nickname(request):
             messages.error(request, form.errors)
 
     return redirect("accounts:settings")
+
+
+@login_required
+def change_currency(request):
+    if request.method == "POST":
+        form = forms.ChangeCurrencyForm(request.POST)
+        if form.is_valid():
+            request.user.currency = form.cleaned_data["currency"]
+            request.user.save()
+        else:
+            messages.error(request, form.errors)
+
+    return redirect("accounts:settings")    
 
 
 @login_required
