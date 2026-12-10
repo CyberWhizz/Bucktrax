@@ -1,16 +1,19 @@
 # 🦌 BuckTrax: An App to Track Your Personal Finances
 
-BuckTrax is a web app that helps you track and analyze your personal finances.
+**A personal finance tracker with multi-currency support, custom category management, and interactive analytics.**
 
-## ❄️ Distinctiveness and Complexity
+## Overview
 
-BuckTrax is split across three main apps — accounts, categories, and transactions.
+BuckTrax is a web app that helps you track and analyze your personal finances. Users log income and expenses in any supported currency, organize them with customizable categories, and visualize spending patterns through interactive charts. The app handles currency conversion via the Frankfurter API, preserves historical records even when categories are deleted, and supports a shared-but-personalized default category system.
 
-The accounts app uses an email address instead of a username as the primary unique identifier for authentication. Because of this design choice, a custom user manager had to be implemented to allow user creation specifically with an email. This made authentication implementation significantly more complex compared to previous projects with a simpler User model extending `AbstractUser` and the default user manager. Furthermore, upon registration, the user can verify their email by following a token-based verification link. Email confirmation extends the `PasswordResetTokenGenerator`, making it possible to generate a token based on the user's email verification status. However, to keep onboarding simple, email verification is optional, even though the functionality is still fully implemented. Users can also reset their password by providing their registered email and receiving a secure token-based link. These features added complexity and went beyond what was required for other projects in the course.
+## Key Features
 
-The categories app is the most complex in the project. Once a user is logged in, they see a list of the default categories. A user can also customize their list by creating their own categories and subcategories and even changing the default ones. Since users could change default categories which are shared, it presented a challenge - edited categories/subcategories should be updated only for the user who initiated the action. So the `UserHiddenCategory` model was created. For example, if the user deletes or edits a default category, it's not really deleted but only hidden for this particular user or cloned if it's an edit. The entries are also validated to make sure there are no duplicates in the list. The models also utilize `CheckConstraint` and `UniqueConstraint` to make sure that it's not possible to create corrupt data even at the database level. A separate challenge was to show the user their categories and subcategories because the list is not stored in a single table. The query made use of `Prefetch` to prefetch related subcategories to avoid the N+1 problem.
-
-The transactions app lets users add transactions based on the transaction flow (income or expense) and the category/subcategory. The transaction form implements a dependent dropdown with JavaScript, which updates options depending on the flow of transaction and the category. Users also can choose a variety of currencies which are fetched from the Frankfurter API and converted to the base currency (USD) in the database. Users can then see reports with different charts to analyze their finances and also export all transactions to a CSV file.
+- **Multi-currency transactions** — log in USD, EUR, JPY, GBP, CNY, CHF, or RUB. All amounts are converted to a USD base for consistent analytics.
+- **Dependent dropdowns** — the transaction form dynamically updates category and subcategory options based on the selected flow (income/expense) and category.
+- **Custom category system** — users can create, edit, and delete categories and subcategories. Default categories are shared but can be hidden or cloned per user without affecting others.
+- **Interactive analytics** — bar charts, line charts, pie charts, and 6-month savings projections rendered with Plotly.
+- **CSV export** — download all transactions.
+- **Email-based authentication** — custom user model with token-based email verification and password reset.
 
 ## 🛠️ Installation
 
@@ -44,92 +47,38 @@ There are also a few actions that are available in **Settings**, which is access
 
 ## 🧰 Tech Stack
 
-Python, Django, DRF, Plotly, SQLite, JavaScript
+| Layer | Tools |
+|-------|-------|
+| Backend | Python, Django 6.1.1, Django REST Framework |
+| Database | SQLite |
+| Frontend | Vanilla JavaScript, Plotly.js |
+| External API | Frankfurter (exchange rates) |
+| Caching | Django local memory cache (24h TTL for exchange rates) |
 
-External API: Frankfurter
+## 🏗️ Architecture & Design Decisions
 
-## 📁 File Contents
+The project is split across three core apps: `accounts`, `categories`, and `transactions`.
 
-Here is a breakdown of the key files and directories created for BuckTrax, organized by app.
+### Email-Based Authentication (`accounts`)
 
-### Global files:
+The app uses an email address instead of a username as the primary unique identifier. This required a custom `UserManager` to override Django's default `create_user` flow. Email verification extends `PasswordResetTokenGenerator`, generating tokens based on the user's confirmation status. Verification is optional to keep onboarding simple, but the full token-based flow is implemented.
 
-- `templates/global.html` — base template used across the project. It includes a navbar and overall structure.
-- `static/css/global.css` — factors out the styles common to the whole project.
-- `static/js/main.js` — helper functions like `getCookie`, `displayError` and `createWrapperAfter`, which creates an error wrapper element used by `displayError`.
-- `bucktrax_project/exceptions.py` — makes a 404 error generic for security reasons to prevent internal model names from being exposed.
+### Shared Categories with Per-User Overrides (`categories`)
 
-### Pages app:
+This was the most architecturally complex part of the project. Categories come from a shared default set, but users can customize their own list. The challenge: editing or deleting a default category must only affect the user who initiated the action.
 
-- `models.py` and `forms.py` — `Inquiry` model and `InquiryForm` used on the Contacts page.
-- `views.py` — renders the home, about and contacts pages.
-- `urls.py` — routes for the pages above.
-- `tests.py` — app-specific tests.
-- `templates/pages/` — static pages for rendering `about.html` and `home.html`. `base.html` has a footer that other pages in this app use. `contacts.html` features a form for feedback.
-- `static/pages/css/base.css` — styles specific to this app.
+The solution is a `UserHiddenCategory` model. When a user deletes a default category, it's hidden for them, not actually removed. When they edit one, it's cloned with their changes. Validation ensures no duplicates, and `CheckConstraint` / `UniqueConstraint` enforce data integrity at the database level. The query layer uses `Prefetch` to load subcategories and avoid the N+1 problem.
 
-### Accounts app:
+### Historical Integrity in Transactions (`transactions`)
 
-- `models.py` — a custom `User` model and a custom `UserManager` for email-based authentication instead of Django’s default username-based authentication.
+Each transaction stores both a foreign key to its category and a snapshot of the category and subcategory names. If the category is later deleted, the transaction still records what it was, so historical reports stay accurate.
 
-- `views.py` — `register` view creates a new user and sends an email verification link by calling `_send_confirmation_email`. `login` and `logout` views log in and log out the user respectively. `settings` renders settings page. `change_nickname` updates user's `display_name`. `delete` deletes the account. `change_password` handles password changes using `CustomPasswordChangeForm`. `reset_password` resets the password and uses the default `PasswordChangeForm`. `reset_password_sent` renders a template notifying that the email was sent. `confirm_email` verifies a user confirmation email link. `reset_password_confirm` verifies a password reset link and renders a form for password reset. Both previous views use `_get_user_from_uidb64` helper to identify the user.
+### Currency Conversion & Caching
 
-- `forms.py` — `RegistrationForm` validates email and password fields. `LoginForm` validates the login credentials and authenticates the user. `NicknameChangeForm` updates the user's `display_name`. `CustomPasswordChangeForm` extends the default `PasswordChangeForm` to remove the helper text.
-
-- `urls.py` — routes for the views above.
-- `tests.py` — tests forms and views of this app.
-- `admin.py` — registers models for the admin.
-- `tokens.py` — `EmailConfirmationTokenGenerator` extends default `PasswordResetTokenGenerator` and takes email confirmation status into account.
-
-- `templates/accounts` — templates for the views above. It includes `base.html`, which serves as a base template for `login.html`, `register.html`, `password_reset` and `password_reset_confirm.html`. `settings.html` is a Settings page with forms for changing nickname, password and deleting the account. `password_reset_sent.html` notifies the user the email with a link was sent, `password_reset.txt` includes the email text and `token_invalid.html` is rendered when that link is invalid.
-
-### Categories app:
-
-- `models.py` — `Category` and `Subcategory` models that extend the abstract `BaseCategory` model. `Category` includes `get_categories_for()` to query visible categories for a user and `clone_for` to duplicate a default category and its subcategories for that user. `UserHiddenCategory` stores records if the user deletes or edits a default category/subcategory. 
-
-- `views.py` — DRF views that return JSON for the frontend. Includes `create_category`, `edit_category` and `delete_category` and their subcategory counterparts. Helper functions `_edit_item` and `_delete_item` handle the main logic for the previous views. User-created items are edited or deleted directly. Default items are hidden for the current user, plus a clone is created when edited. `get_category_choices` and `get_subcategory_choices` are used by the frontend and return a list for dependent dropdown used by the transactions app.
-
-- `serializers.py` — `CategorySerializer` and `SubcategorySerializer` validate the data from the frontend. Serializers check for ownership, duplicates and whether the category/subcategory was already hidden.
-- `forms.py` — `CategoryForm` and `SubcategoryForm` are used for rendering the main dashboard page in the transactions app.
-- `urls.py` — API endpoints for the views above.
-- `tests.py` — a comprehensive suite of tests for models and views.
-- `admin.py` — admin registrations for the models above.
-
-- `templates/categories/category_list.html` — a template used by transactions app to render expense and income category lists.
-- `static/categories/css/base.css` — app-specific styles.
-
-- `static/categories/js/main.js` — frontend logic for category/subcategory management. `createItem` sends data to the backend and adds a category/subcategory to the list. `editItem` and `deleteItem` work similarly for updating and deleting items. `addButtons` is a helper used by `createItem` and `editItem` to add edit and delete buttons. `showItemCreateForm` shows the form when the new category/subcategory button is clicked. `resetItemVisibility` removes a form when a click outside of it was detected.
-
-- `management/commands/populate_categories.py` — a command used to generate default categories.
-- `migrations/0002_seed_default_categories.py` — uses the above mentioned command to generate categories immediately upon applying migrations.
-
-### Transactions app:
-
-- `models.py` — `Transaction` model has both `category` and `category_name` (and their subcategory equivalents) to preserve the historic records even if the related category/subcategory is later deleted.
-
-- `views.py` — contains both Django views and DRF API views. `transactions` renders the main dashboard with user categories and subcategories, recent transactions and forms for managing them. `history` shows a paginated list of the user transactions, `export_transactions` allows exporting them to CSV. `populate_transactions` generates a list of transactions for demo purposes (e.g., to see charts). `show_analytics` renders the Analytics page with Plotly charts. `get_transaction_data` is an API view that returns JSON to populate edit form on the frontend. This file also has `create_transaction`, `edit_transaction` and `delete_transaction` API views.
-
-- `services.py` — main logic for analytics. `calculate_totals` calculates totals with the help of `calculate_total`, which gets all the transactions of the user, groups them by interval and sums total for each interval. `build_chart` create an html bar or line chart. `build_pie_chart` and `calculate_pie_total` build pie charts to show breakdowns by category. `project_savings` and `build_projected_chart` are for creating projected charts for the next 6 months. `build_placeholder_chart` is used for creating an empty chart for projected data when the filters are not suitable. `_set_chart_config` is a helper function that configures Plotly charts. `convert_to_base` converts all amounts, regardless of the chosen currency, to USD by using Franfurter API. Results are cached in local memory to minimize API calls.
-
-- `serializers.py` — `TransactionSerializer` validates transaction data from the frontend and converts amount to the USD base with `calculate_base_amount`. `create` and `update` methods are overriden to calculate the base amount before saving.
-
-- `forms.py` — `TransactionForm` is a ModelForm for transaction creation/editing, it prepopulates the category field with the user's categories. `AnalyticsForm` defines chart filter fields with their corresponding choices. It uses `_get_valid_parameters` to build a dictionary of valid filter option and, if invalid, defaults to the first valid parameters.
-
-- `exceptions.py` — `CurrencyConversionError` is raised when currency conversion fails in `services.py` and handled by the serializer.
-- `urls.py` — routes specific to this app.
-- `tests.py` — app specific tests.
-- `admin.py` —  registers models for the admin.
-
-- `templates/transactions` — `base.html` is extended by other templates in this app, has a different navbar for logged in users. `transactions.html`, `history.html` and `analytics.html` are templates used by their associated views.
-- `static/transactions/css/base.css` — styles specific to this app.
-
-- `static/transactions/js/main.js` — `createTransaction` collects form data, sends JSON to the backend and inserts the new transaction to the list or shows an error. `editTransaction` sends updated data and updates the transaction on the frontend. `deleteTransaction` sends data to the backend and removes element from the DOM on success. `updateSelectOptions` fetches category or subcategory choices and populates dependent dropdowns. `changeTransactionForm` updates the form when the user changes the flow or category. `prepopulateEditForm` fills the edit form with existing transaction data. `createFirstOption` is a helper that just creates the first option in the field.
-
-- `management/commands/populate_transactions.py` — command useful for development that can populate and delete transactions for a particular user. It's also used by its associated view to generate demo transactions from the UI.
+Transactions store both the original amount and a converted USD base. Conversion happens in the serializer layer (not the model), keeping the model clean. Exchange rates from the Frankfurter API are cached in Django's local memory for 24 hours to minimize external calls.
 
 ## 📌 Additional Information
 
-- **Email Console Backend:** To make local testing easier, Django’s `console.EmailBackend` is used. Email verification and password reset links are printed directly to the terminal. Email verification is also optional, so any email valid can be used for testing.
-- **API Caching:** To minimize external API hits, exchange rates fetched from the Frankfurter API are cached in Django's local memory cache for 24 hours. This also means that the rates will be slightly outdated but for the personal finance tracker this level precision is sufficient.
-- **Demo Data Generation:** The "Generate transactions" button on the dashboard is only available if the user has no transactions, preventing accidental duplication of demo data. Transaction can also be generated with `python manage.py populate_transactions`. *Note: This feature relies on the default categories being present. If you have deleted some defaults or changed their names before generating demo data, the generation will fail. you can regenerate categories with `python manage.py populate_categories`.*
+- **Email Console Backend:** To make local testing easier, Django’s `console.EmailBackend` is used. Email verification and password reset links are printed directly to the terminal. Email verification is also optional, so any valid email can be used for testing.
+- **Demo Data Generation:** The "Generate transactions" button on the dashboard is only available if the user has no transactions, preventing accidental duplication of demo data. Transactions can also be generated with `python manage.py populate_transactions`. *Note: This feature relies on the default categories being present. If you have deleted some defaults or changed their names before generating demo data, the generation will fail. You can regenerate categories with `python manage.py populate_categories`.*
 - **Multi-Currency Handling:** Transactions store both the original amount and a converted USD base amount. The History page displays the original currency for user convenience. However, in the Analytics dashboard, the historical USD totals are dynamically converted into the user's display currency using *today's* exchange rate for a localized view.
